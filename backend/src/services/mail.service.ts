@@ -1,0 +1,353 @@
+import transporter from '../config/mailer';
+import { logger } from '../utils/logger';
+import { ENV } from '../config/env';
+
+const wrapHtmlTemplate = (title: string, content: string): string => {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${title}</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrapper {
+      width: 100%;
+      background-color: #f8fafc;
+      padding: 40px 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.025);
+      border: 1px solid #e2e8f0;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      padding: 32px;
+      text-align: center;
+    }
+    .header h1 {
+      color: #ffffff;
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .content {
+      padding: 32px;
+    }
+    .footer {
+      background-color: #f1f5f9;
+      padding: 24px;
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+    }
+    .footer p {
+      margin: 0;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="container">
+      <div class="header">
+        <h1>${title}</h1>
+      </div>
+      <div class="content">
+        ${content}
+      </div>
+      <div class="footer">
+        <p>&copy; ${new Date().getFullYear()} Enterprise User Management Portal (EUMP). All rights reserved.</p>
+        <p>This is an automated security message. Please do not reply directly to this email.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
+};
+
+export const sendOTPEmail = async (email: string, otp: string, purpose: 'register' | 'forgot_password'): Promise<void> => {
+  const subject = purpose === 'register'
+    ? 'Email Verification - EUMP'
+    : 'Reset Password Verification - EUMP';
+
+  const actionText = purpose === 'register'
+    ? 'verify your registration'
+    : 'reset your password';
+
+  const textContent = `Hello,\n\nYour one-time passcode (OTP) to ${actionText} is: ${otp}.\n\nThis passcode will expire in 5 minutes. If you did not request this code, please ignore this email.\n\nBest regards,\nEnterprise User Management Portal Team`;
+
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      text: textContent,
+    });
+    logger.info(`OTP email successfully sent to ${email} for purpose: ${purpose}`);
+  } catch (error) {
+    logger.error(`Failed to send OTP email to ${email}:`, error);
+    throw error;
+  }
+};
+
+export const sendWelcomeEmail = async (email: string, name: string): Promise<void> => {
+  const subject = 'Welcome to the EUMP Portal!';
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">Welcome aboard, ${name}!</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Thank you for completing your registration on the Enterprise User Management Portal. Your account is now fully verified and activated.
+    </p>
+    <div align="center" style="margin: 32px 0;">
+      <a href="${ENV.FRONTEND_URL}/login" style="display: inline-block; background-color: #2563eb; color: #ffffff; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.2);">Go to Dashboard</a>
+    </div>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Welcome email successfully sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send welcome email to ${email}:`, error);
+  }
+};
+
+export const sendPhoneVerifiedConfirmationEmail = async (email: string, phone: string): Promise<void> => {
+  const subject = 'Phone Verification Successful - EUMP';
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #16a34a;">Phone Verification Completed</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      Your phone number <strong>${phone}</strong> has been successfully verified on your EUMP profile.
+    </p>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Phone verification confirmation email sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send phone verification confirmation email to ${email}:`, error);
+  }
+};
+
+export const sendPasswordChangedEmail = async (email: string): Promise<void> => {
+  const subject = 'Security Alert: Password Changed';
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #dc2626;">Password Updated</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      This is a security alert to confirm that the password for your EUMP account has been changed successfully.
+    </p>
+    <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #dc2626; font-weight: 600;">
+      If you did not authorize this change, please contact the administrator immediately.
+    </p>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Password changed email successfully sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send password changed email to ${email}:`, error);
+  }
+};
+
+export const sendEmployeeInvitationEmail = async (email: string, tempPassword: string): Promise<void> => {
+  const subject = 'Invitation to join EUMP Portal';
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">You have been invited!</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      An administrator has created an account for you on the Enterprise User Management Portal (EUMP).
+    </p>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Here are your temporary login credentials:
+    </p>
+    <div style="background-color: #f1f5f9; padding: 16px; border-radius: 8px; margin-bottom: 20px; font-family: monospace; font-size: 14px; color: #334155;">
+      <strong>Email:</strong> ${email}<br>
+      <strong>Temporary Password:</strong> ${tempPassword}
+    </div>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #dc2626; font-weight: bold;">
+      Note: You will be required to change this temporary password upon your first login.
+    </p>
+    <div align="center" style="margin: 32px 0;">
+      <a href="${ENV.FRONTEND_URL}/login" style="display: inline-block; background-color: #2563eb; color: #ffffff; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.2);">Login & Complete Setup</a>
+    </div>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Employee invitation email sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send employee invitation email to ${email}:`, error);
+  }
+};
+
+export const sendEmailChangedNotification = async (oldEmail: string, newEmail: string): Promise<void> => {
+  const subject = 'Security Alert: Email Address Changed';
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #dc2626;">Email Address Updated</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      The registered email address for your EUMP account has been changed from <strong>${oldEmail}</strong> to <strong>${newEmail}</strong>.
+    </p>
+    <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #dc2626; font-weight: 600;">
+      If you did not authorize this change, please contact the administrator immediately.
+    </p>
+  `;
+  try {
+    const sendPromises = [oldEmail, newEmail].map(toEmail =>
+      transporter.sendMail({
+        from: '"EUMP Security" <noreply@eump.com>',
+        to: toEmail,
+        subject,
+        html: wrapHtmlTemplate(subject, bodyContent),
+      })
+    );
+    await Promise.all(sendPromises);
+    logger.info(`Email change notifications sent to ${oldEmail} and ${newEmail}`);
+  } catch (error) {
+    logger.error(`Failed to send email change notification:`, error);
+  }
+};
+
+export const sendPhoneChangedNotification = async (email: string, newPhone: string): Promise<void> => {
+  const subject = 'Security Alert: Phone Number Changed';
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #dc2626;">Phone Number Updated</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      The registered phone number for your EUMP account has been updated to <strong>${newPhone}</strong>.
+    </p>
+    <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #dc2626; font-weight: 600;">
+      If you did not authorize this change, please contact the administrator immediately.
+    </p>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Phone change notification email sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send phone change notification email to ${email}:`, error);
+  }
+};
+
+export const sendAccountBlockedEmail = async (
+  email: string,
+  isPermanent: boolean,
+  adminContactEmail: string = 'admin@eump.com',
+  adminContactPhone: string = '+91 99999 99999'
+): Promise<void> => {
+  const blockType = isPermanent ? 'Permanently' : 'Temporarily';
+  const subject = `Security Alert: Account ${blockType} Blocked`;
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #dc2626;">Account Blocked</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      Your EUMP portal access has been <strong>${blockType.toLowerCase()} blocked</strong> by an administrator.
+    </p>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      To request an unblock or for any queries, please contact the administrator:
+    </p>
+    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; font-size: 13px; color: #334155; line-height: 1.6;">
+      <strong>Email:</strong> ${adminContactEmail}<br>
+      <strong>Phone:</strong> ${adminContactPhone}
+    </div>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Account blocked email successfully sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send account blocked email to ${email}:`, error);
+  }
+};
+
+export const sendAccountUnblockedEmail = async (email: string): Promise<void> => {
+  const subject = 'Account Restored - EUMP';
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #16a34a;">Account Access Restored</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      Your EUMP portal account access has been successfully restored. You can now log in normally.
+    </p>
+    <div align="center" style="margin: 32px 0;">
+      <a href="${ENV.FRONTEND_URL}/login" style="display: inline-block; background-color: #16a34a; color: #ffffff; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(22,163,74,0.2);">Log In Now</a>
+    </div>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Account unblocked email successfully sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send account unblocked email to ${email}:`, error);
+  }
+};
+
+export const sendPasswordResetLinkEmail = async (email: string, resetLink: string): Promise<void> => {
+  const subject = 'Reset Password Request';
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">Reset Your Password</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      An administrator has initiated a password reset request for your EUMP account. Please click the button below to choose a new password.
+    </p>
+    <div align="center" style="margin: 32px 0;">
+      <a href="${resetLink}" style="display: inline-block; background-color: #2563eb; color: #ffffff; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.2);">Reset Password</a>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #64748b;">
+      Note: This link will expire in 15 minutes.
+    </p>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Security" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Password reset link email successfully sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send password reset link email to ${email}:`, error);
+  }
+};

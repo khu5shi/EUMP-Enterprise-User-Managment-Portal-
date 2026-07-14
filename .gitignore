@@ -1,0 +1,24 @@
+# Dependencies
+**/node_modules/
+
+# Local env files
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Next.js build output
+**/.next/
+
+# Node compilation build outputs
+**/dist/
+**/build/
+**/out/
+
+# Logs
+**/*.log
+
+# Editor and System files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
