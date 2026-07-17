@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/authStore';
 import apiClient from '@/lib/axios';
 import { ROUTES } from '@/constants/routes';
@@ -26,7 +26,7 @@ export default function VerifyOtpPage() {
   } = useAuthStore();
 
   const [otp, setOtp] = useState<string[]>(new Array(6).fill(''));
-  const [timer, setTimer] = useState(30); // 30 seconds
+  const [timer, setTimer] = useState(60); // 60 seconds
   const [canResend, setCanResend] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -47,7 +47,7 @@ export default function VerifyOtpPage() {
     const now = Date.now();
 
     if (!expiryTime || expiryTime <= now) {
-      expiryTime = now + 30 * 1000;
+      expiryTime = now + 60 * 1000;
       localStorage.setItem('auth.otpExpiry', String(expiryTime));
     }
 
@@ -188,7 +188,7 @@ export default function VerifyOtpPage() {
       
       toast.success(ensurePeriod(response.data.message || "A new OTP code has been sent."));
       
-      const newExpiry = response.data.data?.otpExpiresAt || (Date.now() + 30 * 1000);
+      const newExpiry = response.data.data?.otpExpiresAt || (Date.now() + 60 * 1000);
       localStorage.setItem('auth.otpExpiry', String(newExpiry));
       const remaining = Math.max(0, Math.floor((newExpiry - Date.now()) / 1000));
       

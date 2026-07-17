@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { UploadCloud, X, FileText } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ImageUploadProps {
   onChange?: (file: File | null) => void;
@@ -117,7 +117,7 @@ export default function ImageUpload({
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
-        <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+        <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
           {label}
         </label>
       )}

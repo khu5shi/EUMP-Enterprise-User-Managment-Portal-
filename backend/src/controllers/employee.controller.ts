@@ -47,6 +47,7 @@ export const listEmployees = asyncHandler(async (req: Request, res: Response) =>
   const page = Number(req.query.page || 1);
   const limit = Number(req.query.limit || 10);
 
+  const actor = (req as any).user;
   const { employees, total } = await listEmployeesService(search, status, page, limit);
 
   res.status(STATUS_CODES.OK).json(
@@ -55,6 +56,7 @@ export const listEmployees = asyncHandler(async (req: Request, res: Response) =>
 });
 
 export const getEmployee = asyncHandler(async (req: Request, res: Response) => {
+  const actor = (req as any).user;
   const employee = await getEmployeeByIdService(req.params.id);
 
   res.status(STATUS_CODES.OK).json(
@@ -100,6 +102,7 @@ export const resetEmployeePassword = asyncHandler(async (req: Request, res: Resp
 });
 
 export const getDashboardStats = asyncHandler(async (req: Request, res: Response) => {
+  const actor = (req as any).user;
   const stats = await getDashboardStatsService();
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, stats, "Dashboard statistics retrieved successfully.")
@@ -112,6 +115,7 @@ export const getAuditLogs = asyncHandler(async (req: Request, res: Response) => 
   const page = Number(req.query.page || 1);
   const limit = Number(req.query.limit || 10);
 
+  const actor = (req as any).user;
   const { logs, total } = await getAuditLogsService(search, action, page, limit);
 
   res.status(STATUS_CODES.OK).json(

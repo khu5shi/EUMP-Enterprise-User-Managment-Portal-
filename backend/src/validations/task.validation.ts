@@ -18,5 +18,7 @@ export const createTaskSchema = z.object({
   dueTime: z
     .string({ required_error: MESSAGES.VALIDATION.DUE_TIME_REQUIRED })
     .min(1, MESSAGES.VALIDATION.DUE_TIME_REQUIRED),
+  userId: z.string().optional(),
+  projectId: z.string().optional(),
 });
 export default createTaskSchema;

@@ -351,3 +351,107 @@ export const sendPasswordResetLinkEmail = async (email: string, resetLink: strin
     logger.error(`Failed to send password reset link email to ${email}:`, error);
   }
 };
+
+export const sendEmployeeProjectNotificationEmail = async (
+  email: string,
+  projectName: string,
+  action: 'added' | 'removed'
+): Promise<void> => {
+  const subject = `Project Update: You have been ${action === 'added' ? 'assigned to' : 'removed from'} project "${projectName}"`;
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">Project Update</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      You have been <strong>${action === 'added' ? 'added to' : 'removed from'}</strong> the project <strong>"${projectName}"</strong> by an administrator.
+    </p>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Portal" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Project notification email successfully sent to ${email} for action: ${action}`);
+  } catch (error) {
+    logger.error(`Failed to send project notification email to ${email}:`, error);
+  }
+};
+
+export const sendEmployeeRoleChangeNotificationEmail = async (
+  email: string,
+  newRole: string
+): Promise<void> => {
+  const subject = `Account Role Update`;
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">Role Changed</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      Your account role on the EUMP Portal has been updated to <strong>"${newRole}"</strong>.
+    </p>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Portal" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Role change notification email successfully sent to ${email}`);
+  } catch (error) {
+    logger.error(`Failed to send role change notification email to ${email}:`, error);
+  }
+};
+
+export const sendEmployeeTaskNotificationEmail = async (
+  email: string,
+  taskTitle: string,
+  action: 'assigned' | 'reassigned' | 'removed' | 'updated'
+): Promise<void> => {
+  const subject = `Task Update: Task "${taskTitle}" ${action}`;
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">Task Assignment Update</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      The task <strong>"${taskTitle}"</strong> has been <strong>${action}</strong> ${action === 'assigned' || action === 'reassigned' ? 'to' : 'from'} you by an administrator.
+    </p>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Portal" <noreply@eump.com>',
+      to: email,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Task assignment notification email successfully sent to ${email} for action: ${action}`);
+  } catch (error) {
+    logger.error(`Failed to send task assignment notification email to ${email}:`, error);
+  }
+};
+
+export const sendAdminTaskStatusNotificationEmail = async (
+  adminEmail: string,
+  employeeName: string,
+  taskTitle: string,
+  newStatus: string
+): Promise<void> => {
+  const subject = `Task Status Update: "${taskTitle}" by ${employeeName}`;
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">Task Status Updated</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      Employee <strong>${employeeName}</strong> has updated the status of task <strong>"${taskTitle}"</strong> to <strong>"${newStatus}"</strong>.
+    </p>
+  `;
+  try {
+    await transporter.sendMail({
+      from: '"EUMP Portal" <noreply@eump.com>',
+      to: adminEmail,
+      subject,
+      html: wrapHtmlTemplate(subject, bodyContent),
+    });
+    logger.info(`Admin notification email successfully sent to ${adminEmail}`);
+  } catch (error) {
+    logger.error(`Failed to send task update email to admin ${adminEmail}:`, error);
+  }
+};

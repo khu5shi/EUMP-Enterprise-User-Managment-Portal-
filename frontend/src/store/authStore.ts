@@ -17,6 +17,8 @@ export interface User {
   profilePicturePublicId: string;
   isVerified: boolean;
   isPhoneVerified: boolean;
+  phoneVerified?: boolean;
+  profileCompleted?: boolean;
   role: 'admin' | 'employee';
   employeeStatus: 'invited' | 'pending_profile' | 'pending_verification' | 'active' | 'temporary_blocked' | 'permanent_blocked';
   employeeId?: string;

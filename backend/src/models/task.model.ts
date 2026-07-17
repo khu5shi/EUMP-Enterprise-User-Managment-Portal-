@@ -17,6 +17,9 @@ export interface ITask extends Document {
   attachmentUrl?: string;
   attachmentPublicId?: string;
   attachments?: IAttachment[];
+  projectId?: mongoose.Types.ObjectId;
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 const taskSchema = new Schema<ITask>({
@@ -37,6 +40,9 @@ const taskSchema = new Schema<ITask>({
     }],
     default: [],
   },
+  projectId: { type: Schema.Types.ObjectId, ref: 'Project', index: true },
+  isDeleted: { type: Boolean, default: false },
+  deletedAt: { type: Date }
 }, { timestamps: true });
 
 export const Task = mongoose.model<ITask>('Task', taskSchema);

@@ -14,7 +14,9 @@ import {
   preRegisterSendEmailOtp,
   preRegisterVerifyEmailOtp,
   preRegisterSendPhoneOtp,
-  preRegisterVerifyPhoneOtp
+  preRegisterVerifyPhoneOtp,
+  saveRegistrationProgress,
+  loadRegistrationProgress
 } from '../controllers/auth.controller';
 import { authRateLimiter } from '../middlewares/rateLimiter.middleware';
 import { handleProfilePictureUpload } from '../middlewares/upload.middleware';
@@ -56,6 +58,8 @@ router.post('/pre-register/send-email-otp', authRateLimiter, preRegisterSendEmai
 router.post('/pre-register/verify-email-otp', authRateLimiter, preRegisterVerifyEmailOtp);
 router.post('/pre-register/send-phone-otp', authRateLimiter, preRegisterSendPhoneOtp);
 router.post('/pre-register/verify-phone-otp', authRateLimiter, preRegisterVerifyPhoneOtp);
+router.post('/pre-register/save-progress', authRateLimiter, saveRegistrationProgress);
+router.get('/pre-register/load-progress', authRateLimiter, loadRegistrationProgress);
 
 router.post(
   '/verify-otp',

@@ -16,13 +16,14 @@ const profilePicFilter = (req: Request, file: Express.Multer.File, cb: multer.Fi
   }
 };
 
-// Task attachment type filter (Allow PDF, DOC/DOCX, and images: JPEG, SVG, PNG)
+// Task attachment type filter (Allow PDF, DOC/DOCX, TXT, and images: JPEG, PNG, SVG)
 const taskAttachmentFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
   const allowedMimeTypes = [
     'image/jpeg',
     'image/png',
     'image/svg+xml',
     'application/pdf',
+    'text/plain',
     'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   ];

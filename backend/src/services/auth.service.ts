@@ -18,9 +18,9 @@ export const registerUser = async (userData: any): Promise<any> => {
   const emailLower = userData.email.toLowerCase();
   const { userId, ...updateData } = userData;
 
-  // Reject public signup attempt for employee role
-  if (userData.role === 'employee') {
-    throw new ApiError(STATUS_CODES.BAD_REQUEST, "Public registration is only allowed for Admin users.");
+  // Reject public signup attempt for admin role
+  if (userData.role === 'admin') {
+    throw new ApiError(STATUS_CODES.BAD_REQUEST, "Public registration is only allowed for Employee users.");
   }
 
   if (userId) {
@@ -40,7 +40,7 @@ export const registerUser = async (userData: any): Promise<any> => {
         throw new ApiError(STATUS_CODES.CONFLICT, MESSAGES.AUTH.REGISTER_DUPLICATE_VERIFIED, [], "", "USER_ALREADY_EXISTS");
       } else {
         let otpRecord = await OTP.findOne({ email: emailLower, purpose: 'register' });
-        let otpExpiresAt = otpRecord ? otpRecord.createdAt.getTime() + 30 * 1000 : Date.now() + 30 * 1000;
+        let otpExpiresAt = otpRecord ? otpRecord.createdAt.getTime() + 60 * 1000 : Date.now() + 60 * 1000;
         const error = new ApiError(STATUS_CODES.BAD_REQUEST, MESSAGES.AUTH.REGISTER_DUPLICATE_UNVERIFIED, [], "", "USER_NOT_VERIFIED");
         error.data = { otpExpiresAt };
         throw error;
@@ -56,7 +56,10 @@ export const registerUser = async (userData: any): Promise<any> => {
     Object.assign(existingUser, {
       ...restFields,
       email: emailLower,
-      role: 'admin', // Force admin role for public signup
+      role: 'employee', // Force employee role for public signup
+      profileCompleted: true,
+      termsAccepted: true,
+      tempPasswordChanged: true, // Self-signup user sets their own password!
     });
 
     if (profilePicture) {
@@ -122,9 +125,12 @@ export const registerUser = async (userData: any): Promise<any> => {
   const user = await User.create({
     ...updateData,
     email: emailLower,
-    role: 'admin', // Force admin role for public signup
+    role: 'employee', // Force employee role for public signup
     isVerified: false,
     isPhoneVerified: false,
+    profileCompleted: true,
+    termsAccepted: true,
+    tempPasswordChanged: true, // Self-signup user sets their own password!
     emailOtpResends: 0,
     phoneOtpResends: 0,
   });
@@ -172,7 +178,7 @@ export const verifyRegisterOTP = async (email: string, otp: string) => {
     user, 
     accessToken, 
     refreshToken,
-    phoneOtpExpiresAt: phoneOtpRecord ? phoneOtpRecord.createdAt.getTime() + 30 * 1000 : null
+    phoneOtpExpiresAt: phoneOtpRecord ? phoneOtpRecord.createdAt.getTime() + 60 * 1000 : null
   };
 };
 
@@ -273,11 +279,11 @@ export const loginUser = async (email: string, candidatePassword: string): Promi
 
     if (otpRecord) {
       // OTP still valid, reuse it
-      otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+      otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
     } else {
       // Previous OTP expired or deleted, generate a new one
       const newOtp = await createAndSendOTP(emailLower, 'register');
-      otpExpiresAt = newOtp.createdAt.getTime() + 30 * 1000;
+      otpExpiresAt = newOtp.createdAt.getTime() + 60 * 1000;
     }
 
     const error = new ApiError(STATUS_CODES.UNAUTHORIZED, MESSAGES.AUTH.LOGIN_UNVERIFIED, [], "", "USER_NOT_VERIFIED");
@@ -380,7 +386,6 @@ export const refreshAccessTokenService = async (oldRefreshToken: string) => {
 
   return { accessToken, refreshToken };
 };
-
 export const logoutUser = async (userId: string) => {
   const user = await User.findById(userId);
   if (user) {

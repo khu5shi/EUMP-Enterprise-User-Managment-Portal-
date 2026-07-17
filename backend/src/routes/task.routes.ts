@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   getTasks,
   createTask,
+  updateTask,
   deleteTask
 } from '../controllers/task.controller';
 import { isAuthenticate, isFullyActive } from '../middlewares/auth.middleware';
@@ -17,6 +18,7 @@ router.use(isFullyActive);
 
 router.get('/', getTasks);
 router.post('/', handleTaskAttachmentUpload, validate(createTaskSchema), createTask);
+router.put('/:id', updateTask);
 router.delete('/:id', deleteTask);
 
 export default router;

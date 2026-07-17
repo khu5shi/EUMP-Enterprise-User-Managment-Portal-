@@ -1,0 +1,356 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R 6 0 R 7 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> >> /MediaBox [0 0 612 792] /Contents 8 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> >> /MediaBox [0 0 612 792] /Contents 9 0 R >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> >> /MediaBox [0 0 612 792] /Contents 10 0 R >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> >> /MediaBox [0 0 612 792] /Contents 11 0 R >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> >> >> /MediaBox [0 0 612 792] /Contents 12 0 R >>
+endobj
+8 0 obj
+<< /Length 2488 >>
+stream
+BT
+/F2 14 Tf
+72 720 Td
+(ENTERPRISE EMPLOYEE & PROJECT MANAGEMENT PORTAL \(EUMP\)) Tj
+/F2 11 Tf
+0 -25 Td
+(TERMS AND CONDITIONS OF SERVICE AND COMPLIANCE STATEMENT) Tj
+/F1 9.5 Tf
+0 -12 Td
+() Tj
+0 -16 Td
+(1. PURPOSE OF THE PORTAL AND SERVICES) Tj
+0 -16 Td
+(The Enterprise Employee & Project Management Portal \(EUMP\) is designed to coordinate) Tj
+0 -16 Td
+(workspace tasks, audit user actions, manage multi-tenant project allocations, and provide) Tj
+0 -16 Td
+(secure administration panels for tenant administrators and assigned staff members.) Tj
+0 -16 Td
+(These Terms and Conditions govern all use of EUMP and all services offered therein.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(2. ACCEPTANCE OF THESE TERMS) Tj
+0 -16 Td
+(By registering for, logging into, or using the EUMP portal, you explicitly and) Tj
+0 -16 Td
+(unconditionally agree to comply with all rules, standards, and guidelines written in) Tj
+0 -16 Td
+(this document. If you do not agree to any clause, you must immediately terminate) Tj
+0 -16 Td
+(your registration attempt and close your access to this portal.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(3. SYSTEM AUDITABILITY AND ACCOUNTABILITY RULES) Tj
+0 -16 Td
+(All users understand that system security is paramount. As such, the portal utilizes a) Tj
+0 -16 Td
+(permanent, non-alterable Security Audit Trail log. Every login, logout, verification,) Tj
+0 -16 Td
+(password modification, task allocation, project milestone update, or tenant query is) Tj
+0 -16 Td
+(logged with the identity of the actor, target email, timestamp, and action context.) Tj
+0 -16 Td
+(By accessing the portal, you consent to this constant security audit monitoring.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(4. STAFF REGISTRATION AND ELIGIBILITY CRITERIA) Tj
+0 -16 Td
+(Only employees explicitly invited by tenant administrators are eligible to setup profiles.) Tj
+0 -16 Td
+(Employees are prohibited from registering on their own without active administrator) Tj
+0 -16 Td
+(invitations. Self-registration is strictly restricted to designated tenant administrators.) Tj
+0 -16 Td
+(Any self-signup matching employee designations will be instantly suspended.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(5. INTEGRITY OF ENTERPRISE INTELLECTUAL PROPERTY) Tj
+0 -16 Td
+(All projects, tasks, workflows, milestones, and metadata managed inside EUMP are the) Tj
+0 -16 Td
+(exclusive property of the respective tenant. No user may copy, distribute, export, or) Tj
+0 -16 Td
+(disclose workspace information to external parties without explicit authorization.) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Length 1930 >>
+stream
+BT
+/F2 14 Tf
+72 720 Td
+(EUMP TERMS & CONDITIONS - DATA PRIVACY COMPLIANCE STATEMENT) Tj
+/F2 11 Tf
+0 -25 Td
+(DIGITAL PERSONAL DATA PROTECTION \(DPDP\) COMPLIANCE POLICIES) Tj
+/F1 9.5 Tf
+0 -12 Td
+() Tj
+0 -16 Td
+(1. DATA MINIMIZATION AND COLLECTION PRINCIPLES) Tj
+0 -16 Td
+(EUMP adheres strictly to standard data protection principles. We only collect the) Tj
+0 -16 Td
+(minimum personal datasets required to verify identities and maintain secure portal access.) Tj
+0 -16 Td
+(These datasets include: full name, corporate email address, verified telephone number,) Tj
+0 -16 Td
+(gender, date of birth, preferred contact timings, and location country/state/city.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(2. EXPLICIT AND INFORMED USER CONSENT) Tj
+0 -16 Td
+(At signup, you must explicitly select the consent checkbox to authenticate your profile.) Tj
+0 -16 Td
+(This consent is logged with a secure database flag \(consentGranted = true\) and an) Tj
+0 -16 Td
+(associated timestamp \(consentTimestamp\) on your permanent user profile. This consent) Tj
+0 -16 Td
+(applies to all data storage, profile picture uploads, and session monitoring.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(3. USER RIGHTS: ACCESSIBILITY AND PORTABILITY) Tj
+0 -16 Td
+(Active users retain full rights to request a complete port of their workspace data.) Tj
+0 -16 Td
+(You can invoke the 'Download My Data' feature from your profile modal to generate a) Tj
+0 -16 Td
+(structured JSON export containing your profile information, task allocations, and) Tj
+0 -16 Td
+(project portfolios. This ensures transparency of stored personal parameters.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(4. RIGHT TO ERASURE AND DATA PURGES) Tj
+0 -16 Td
+(You have the right to request deletion of your account. Upon deletion request,) Tj
+0 -16 Td
+(your account is soft-deleted \(deletedAt timestamp is set\) and cloned into the) Tj
+0 -16 Td
+(ArchivedUser collection. This record is held for 90 days before physical erasure.) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Length 1888 >>
+stream
+BT
+/F2 14 Tf
+72 720 Td
+(EUMP TERMS & CONDITIONS - WORKSPACE ENGAGEMENT RULES) Tj
+/F2 11 Tf
+0 -25 Td
+(TENANT ISOLATION AND ACCESS SEGREGATION STANDARDS) Tj
+/F1 9.5 Tf
+0 -12 Td
+() Tj
+0 -16 Td
+(1. TENANT ISOLATION BOUNDARIES) Tj
+0 -16 Td
+(EUMP operates on a strict multi-tenant model. All data queries, task lists,) Tj
+0 -16 Td
+(project portfolios, stats dashboards, and audit trails are scoped under the admin's) Tj
+0 -16 Td
+(tenant identifier \(tenantId\). Employees are strictly prohibited from attempting to) Tj
+0 -16 Td
+(query, view, modify, or delete records belonging to other tenants. Any cross-tenant) Tj
+0 -16 Td
+(manipulation or penetration attempt will result in immediate, permanent ban.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(2. OTP VERIFICATION GATEWAY PROTECTION) Tj
+0 -16 Td
+(The portal utilizes SMS and Email OTP verification gateways for authentication) Tj
+0 -16 Td
+(and changes to contact parameters. To prevent service denial, rate-limiting is enforced.) Tj
+0 -16 Td
+(Users must not attempt to flood, trigger concurrent dispatches, or abuse OTP APIs.) Tj
+0 -16 Td
+(OTP cooldown is standardized at 60 seconds. Resend options are disabled during cooldown.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(3. ACCEPTABLE UPLOAD POLICIES) Tj
+0 -16 Td
+(Users uploading attachments to tasks or profile pictures must ensure that no corrupted,) Tj
+0 -16 Td
+(malicious, or executable binary files are transmitted. Max size for file attachments) Tj
+0 -16 Td
+(is strictly monitored. The platform uses Cloudinary storage to serve media securely.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(4. EMPLOYEE PERMISSION LIMITATIONS) Tj
+0 -16 Td
+(Employees are registered under restricted operational permissions. Employees can view) Tj
+0 -16 Td
+(assigned tasks and modify status dropdowns \(pending, in_progress, completed\).) Tj
+0 -16 Td
+(Employees are barred from deleting tasks, creating tasks, or altering project settings.) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Length 1757 >>
+stream
+BT
+/F2 14 Tf
+72 720 Td
+(EUMP TERMS & CONDITIONS - ACCOUNT SUSPENSION & ESCALATION) Tj
+/F2 11 Tf
+0 -25 Td
+(ADMINISTRATIVE ACTIONS, SUSPENSIONS, AND SUPPORT PROTOCOLS) Tj
+/F1 9.5 Tf
+0 -12 Td
+() Tj
+0 -16 Td
+(1. ADMINISTRATIVE PRIVILEGES TO SUSPEND) Tj
+0 -16 Td
+(Tenant administrators hold absolute rights to modify, suspend, block, or delete) Tj
+0 -16 Td
+(employee accounts at their discretion due to policy violations, project terminations,) Tj
+0 -16 Td
+(or security breaches. Administrators can trigger temporary or permanent blocks.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(2. REAL-TIME FORCE LOGOUT PROCEDURES) Tj
+0 -16 Td
+(If an administrator blocks an active employee account:) Tj
+0 -16 Td
+(- The backend immediately fires a 'force-logout' Socket.io event to the user's sockets.) Tj
+0 -16 Td
+(- Active sessions are severed, and cookies are invalidated on the client side.) Tj
+0 -16 Td
+(- Future API requests are blocked at the middleware layer with a 403 response.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(3. PORTAL SUSPENSION MESSAGE) Tj
+0 -16 Td
+(Suspended users are redirected to the official Blocked Page, which renders) Tj
+0 -16 Td
+(the mandatory formal notification text:) Tj
+0 -16 Td
+("Please note that your account has been blocked. Kindly contact the) Tj
+0 -16 Td
+(administration for further assistance.") Tj
+0 -16 Td
+(No other portal features, sidebar tabs, or layout actions will be accessible.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(4. ACCOUNT RESTORATION PROCEDURES) Tj
+0 -16 Td
+(Restoration of a blocked profile requires direct contact with the system administrator.) Tj
+0 -16 Td
+(The user must verify their identity, explain the policy violation, and await formal) Tj
+0 -16 Td
+(re-activation by the admin. Unblocking triggers an audit log and logs the user back in.) Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Length 1864 >>
+stream
+BT
+/F2 14 Tf
+72 720 Td
+(EUMP TERMS & CONDITIONS - GENERAL LEGAL DISCLAIMERS) Tj
+/F2 11 Tf
+0 -25 Td
+(WARRANTY POLICIES, LIABILITY LIMITS, AND REVISION PROCEDURES) Tj
+/F1 9.5 Tf
+0 -12 Td
+() Tj
+0 -16 Td
+(1. NO WARRANTY STATEMENT \(AS IS BASIS\)) Tj
+0 -16 Td
+(The EUMP portal is provided to users on an 'as is' and 'as available' basis.) Tj
+0 -16 Td
+(We make no warranties, express or implied, regarding the continuous availability,) Tj
+0 -16 Td
+(speed, correctness, or security of the services. We do not guarantee that the portal) Tj
+0 -16 Td
+(will be free of interruptions, errors, bug events, or media upload latencies.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(2. LIMITATION OF LIABILITY CAPS) Tj
+0 -16 Td
+(In no event shall the platform, its developers, or tenant administrators be liable for) Tj
+0 -16 Td
+(any indirect, incidental, special, consequential, or punitive damages, including) Tj
+0 -16 Td
+(loss of profits, data corruption, system downtime, or unauthorized credential breaches.) Tj
+0 -16 Td
+(Your sole remedy for system issues is to cease portal use and request erasure.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(3. TERM MODIFICATIONS AND UPDATES) Tj
+0 -16 Td
+(We reserve the right to revise, modify, or append these terms at any time.) Tj
+0 -16 Td
+(Any revisions will be published on the registration checkbox links directly.) Tj
+0 -16 Td
+(Your continued registration, login, or workspace activity within the EUMP portal) Tj
+0 -16 Td
+(constitutes absolute agreement to the newly updated terms and compliance parameters.) Tj
+0 -12 Td
+() Tj
+0 -16 Td
+(4. TECHNICAL SUPPORT AND QUESTIONS) Tj
+0 -16 Td
+(For inquiries regarding digital personal data portability, account erasure logs,) Tj
+0 -16 Td
+(accessibility features, or policy disputes, please email: admin@eump.com) Tj
+0 -16 Td
+(Thank you for your cooperation in maintaining a secure, compliant enterprise workspace.) Tj
+ET
+endstream
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000139 00000 n 
+0000000378 00000 n 
+0000000617 00000 n 
+0000000857 00000 n 
+0000001097 00000 n 
+0000001337 00000 n 
+0000003876 00000 n 
+0000005857 00000 n 
+0000007797 00000 n 
+0000009606 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+11522
+%%EOF

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { useAuthStore } from '@/store/authStore';
 import apiClient from '@/lib/axios';
+import '@/lib/i18n';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(

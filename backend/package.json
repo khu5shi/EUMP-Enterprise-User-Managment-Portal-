@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
-    "dev": "nodemon"
+    "dev": "nodemon",
+    "seed": "ts-node src/scripts/seed.ts"
   },
   "nodemonConfig": {
     "watch": [

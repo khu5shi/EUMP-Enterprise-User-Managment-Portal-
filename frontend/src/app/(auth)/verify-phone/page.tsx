@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/authStore';
 import apiClient from '@/lib/axios';
 import { ROUTES } from '@/constants/routes';
@@ -24,7 +24,7 @@ export default function VerifyPhonePage() {
   } = useAuthStore();
 
   const [otp, setOtp] = useState<string[]>(new Array(6).fill(''));
-  const [timer, setTimer] = useState(30); // 30 seconds default
+  const [timer, setTimer] = useState(60); // 60 seconds default
   const [canResend, setCanResend] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -39,7 +39,7 @@ export default function VerifyPhonePage() {
     let expiryTime = localExpiry ? parseInt(localExpiry, 10) : 0;
 
     if (!expiryTime || expiryTime <= now) {
-      expiryTime = now + 30 * 1000;
+      expiryTime = now + 60 * 1000;
       localStorage.setItem('auth.phoneOtpExpiry', String(expiryTime));
     }
 
@@ -165,7 +165,7 @@ export default function VerifyPhonePage() {
 
       toast.success(ensurePeriod(response.data.message || "A new SMS verification code has been sent."));
 
-      const newExpiry = response.data.data?.otpExpiresAt || (Date.now() + 30 * 1000);
+      const newExpiry = response.data.data?.otpExpiresAt || (Date.now() + 60 * 1000);
       localStorage.setItem('auth.phoneOtpExpiry', String(newExpiry));
       const remaining = Math.max(0, Math.floor((newExpiry - Date.now()) / 1000));
 

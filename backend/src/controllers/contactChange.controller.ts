@@ -43,7 +43,7 @@ const confirmPhoneSchema = z.object({
 export const sendPhoneOTPForEmailChange = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as any).user._id;
   const otpRecord = await sendPhoneOTPForEmailChangeService(userId.toString());
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, "Verification code sent to your registered phone number.")
@@ -72,7 +72,7 @@ export const requestEmailChange = asyncHandler(async (req: Request, res: Respons
 
   const userId = (req as any).user._id;
   const otpRecord = await requestEmailChangeService(userId.toString(), parsed.data.email);
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, "Verification code sent to your new email address.")
@@ -98,7 +98,7 @@ export const confirmEmailChange = asyncHandler(async (req: Request, res: Respons
 export const sendEmailOTPForPhoneChange = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as any).user._id;
   const otpRecord = await sendEmailOTPForPhoneChangeService(userId.toString());
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, "Verification code sent to your registered email address.")
@@ -127,7 +127,7 @@ export const requestPhoneChange = asyncHandler(async (req: Request, res: Respons
 
   const userId = (req as any).user._id;
   const otpRecord = await requestPhoneChangeService(userId.toString(), parsed.data.phone);
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, "Verification code sent to your new phone number via SMS.")

@@ -7,7 +7,7 @@ import { ROUTES } from '@/constants/routes';
 import Navbar from '@/components/layout/Navbar';
 import Sidebar from '@/components/layout/Sidebar';
 import apiClient from '@/lib/axios';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { io } from 'socket.io-client';
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5001';
@@ -81,55 +81,59 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   let bannerAction: (() => void) | null = null;
 
   if (user) {
-    if (user.role === 'employee' && user.employeeStatus === 'pending_profile') {
-      bannerMessage = 'Restricted Mode: Please complete your profile details to unlock full access.';
-      bannerActionText = 'Complete Profile';
-      bannerAction = () => {
-        router.push(`${ROUTES.DASHBOARD}?openProfile=true`);
-      };
-    } else if (!user.isVerified) {
-      bannerMessage = 'Restricted Mode: Please verify your email address to continue.';
-      bannerActionText = 'Verify Email';
-      bannerAction = async () => {
-        try {
-          const response = await apiClient.post('/auth/resend-otp', {
-            email: user.email,
-            purpose: 'register',
-          });
-          toast.success("Verification code sent to your email.");
-          setTempVerification(user.email, 'register');
-          if (response.data.data?.otpExpiresAt) {
-            localStorage.setItem('auth.otpExpiry', String(response.data.data.otpExpiresAt));
-          } else {
-            localStorage.setItem('auth.otpExpiry', String(Date.now() + 30 * 1000));
+    if (user.role === 'employee') {
+      if (!user.profileCompleted && user.employeeStatus === 'pending_profile') {
+        bannerMessage = 'Restricted Mode: Please complete your profile details to unlock full access.';
+        bannerActionText = 'Complete Profile';
+        bannerAction = () => {
+          router.push(`${ROUTES.DASHBOARD}?openProfile=true`);
+        };
+      }
+    } else {
+      if (!user.isVerified) {
+        bannerMessage = 'Restricted Mode: Please verify your email address to continue.';
+        bannerActionText = 'Verify Email';
+        bannerAction = async () => {
+          try {
+            const response = await apiClient.post('/auth/resend-otp', {
+              email: user.email,
+              purpose: 'register',
+            });
+            toast.success("Verification code sent to your email.");
+            setTempVerification(user.email, 'register');
+            if (response.data.data?.otpExpiresAt) {
+              localStorage.setItem('auth.otpExpiry', String(response.data.data.otpExpiresAt));
+            } else {
+              localStorage.setItem('auth.otpExpiry', String(Date.now() + 60 * 1000));
+            }
+            router.push(ROUTES.VERIFY_OTP);
+          } catch (err: any) {
+            toast.error(err.response?.data?.message || "Failed to trigger email verification.");
           }
-          router.push(ROUTES.VERIFY_OTP);
-        } catch (err: any) {
-          toast.error(err.response?.data?.message || "Failed to trigger email verification.");
-        }
-      };
-    } else if (!user.isPhoneVerified) {
-      bannerMessage = 'Restricted Mode: Please verify your phone number to continue.';
-      bannerActionText = 'Verify Phone';
-      bannerAction = async () => {
-        try {
-          const response = await apiClient.post('/auth/resend-phone-otp');
-          toast.success("Verification code sent to your phone via SMS.");
-          if (response.data.data?.otpExpiresAt) {
-            localStorage.setItem('auth.phoneOtpExpiry', String(response.data.data.otpExpiresAt));
-          } else {
-            localStorage.setItem('auth.phoneOtpExpiry', String(Date.now() + 30 * 1000));
+        };
+      } else if (!user.isPhoneVerified) {
+        bannerMessage = 'Restricted Mode: Please verify your phone number to continue.';
+        bannerActionText = 'Verify Phone';
+        bannerAction = async () => {
+          try {
+            const response = await apiClient.post('/auth/resend-phone-otp');
+            toast.success("Verification code sent to your phone via SMS.");
+            if (response.data.data?.otpExpiresAt) {
+              localStorage.setItem('auth.phoneOtpExpiry', String(response.data.data.otpExpiresAt));
+            } else {
+              localStorage.setItem('auth.phoneOtpExpiry', String(Date.now() + 60 * 1000));
+            }
+            router.push(ROUTES.VERIFY_PHONE);
+          } catch (err: any) {
+            toast.error(err.response?.data?.message || "Failed to trigger phone verification.");
           }
-          router.push(ROUTES.VERIFY_PHONE);
-        } catch (err: any) {
-          toast.error(err.response?.data?.message || "Failed to trigger phone verification.");
-        }
-      };
+        };
+      }
     }
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
+    <div className="h-screen overflow-hidden bg-[#f4f5f7] text-slate-800 flex flex-col">
       <Navbar />
       {bannerMessage && (
         <div className="bg-amber-500 text-slate-900 px-6 py-3 flex items-center justify-between text-xs font-bold shadow-md select-none border-b border-amber-600">
@@ -151,7 +155,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
       <div className="flex-1 flex overflow-hidden">
         <Sidebar />
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50">
+        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-[#f4f5f7]">
           {children}
         </main>
       </div>

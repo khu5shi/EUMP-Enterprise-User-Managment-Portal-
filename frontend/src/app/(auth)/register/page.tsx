@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Country, State, City } from 'country-state-city';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { registerSchema } from '@/lib/zodSchemas';
 import { useAuthStore } from '@/store/authStore';
 import apiClient from '@/lib/axios';
@@ -15,6 +15,7 @@ import VerifiableField from '@/components/shared/VerifiableField';
 import ImageUpload from '@/components/shared/ImageUpload';
 import SearchableSelect from '@/components/shared/SearchableSelect';
 import { ROUTES } from '@/constants/routes';
+import { useTranslation } from 'react-i18next';
 
 const ensurePeriod = (msg: string) => {
   if (!msg) return '';
@@ -45,6 +46,7 @@ const convert12to24 = (time12: string): string => {
 export default function RegisterPage() {
   const router = useRouter();
   const { setUser, isAuthenticated } = useAuthStore();
+  const { t } = useTranslation();
   const [profilePic, setProfilePic] = useState<File | null>(null);
   const [savedProfilePicUrl, setSavedProfilePicUrl] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -103,7 +105,7 @@ export default function RegisterPage() {
       const parts = watchedFirstName.split(' ');
       const first = parts[0];
       const rest = parts.slice(1).join(' ').trim();
-      
+
       setValue('firstName', first, { shouldValidate: true });
       if (rest) {
         const currentLastName = watch('lastName') || '';
@@ -120,55 +122,103 @@ export default function RegisterPage() {
     }
   }, [isAuthenticated, router]);
 
-  // Load saved details on mount (except password)
+  // Save email to localStorage to retrieve progress on refresh/reload
   useEffect(() => {
-    const saved = localStorage.getItem('auth.registrationDetails');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
+    if (watchedEmail && watchedEmail.includes('@')) {
+      localStorage.setItem('auth.pendingEmail', watchedEmail);
+    }
+  }, [watchedEmail]);
+
+  const saveProgress = async () => {
+    const data = watch();
+    try {
+      await apiClient.post('/auth/pre-register/save-progress', {
+        email: data.email,
+        phone: data.phone,
+        countryCode: data.countryCode,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        gender: data.gender,
+        dateOfBirth: data.dateOfBirth,
+        preferredContactTime: data.preferredContactTime,
+        country: data.country,
+        state: data.state,
+        city: data.city,
+        termsAccepted: data.termsAccepted,
+        newsletterSubscribed: data.newsletterSubscribed,
+        consentGranted: true,
+        consentTimestamp: new Date(),
+      });
+    } catch (err) {
+      console.error("Failed to save registration progress:", err);
+    }
+  };
+
+  const [loadedEmails, setLoadedEmails] = useState<string[]>([]);
+
+  const loadProgress = async (emailVal: string) => {
+    if (!emailVal || !emailVal.includes('@')) return;
+    try {
+      const response = await apiClient.get('/auth/pre-register/load-progress', {
+        params: { email: emailVal }
+      });
+      const pendingData = response.data?.data;
+      if (pendingData) {
         reset({
-          firstName: parsed.firstName || '',
-          lastName: parsed.lastName || '',
-          email: parsed.email || '',
-          phone: parsed.phone || '',
-          countryCode: parsed.countryCode || '+91',
-          gender: parsed.gender || 'male',
-          dateOfBirth: parsed.dateOfBirth || '',
-          preferredContactTime: parsed.preferredContactTime || '09:00 AM',
-          country: parsed.country || '',
-          state: parsed.state || '',
-          city: parsed.city || '',
-          password: '', 
+          firstName: pendingData.firstName || '',
+          lastName: pendingData.lastName || '',
+          email: pendingData.email || '',
+          phone: pendingData.phone || '',
+          countryCode: pendingData.countryCode || '+91',
+          gender: pendingData.gender || 'male',
+          dateOfBirth: pendingData.dateOfBirth ? pendingData.dateOfBirth.split('T')[0] : '',
+          preferredContactTime: pendingData.preferredContactTime || '09:00 AM',
+          country: pendingData.country || '',
+          state: pendingData.state || '',
+          city: pendingData.city || '',
+          password: '',
           confirmPassword: '',
-          userId: parsed._id || '',
-          termsAccepted: parsed.termsAccepted || false,
-          newsletterSubscribed: parsed.newsletterSubscribed || false,
+          termsAccepted: pendingData.termsAccepted || false,
+          newsletterSubscribed: pendingData.newsletterSubscribed || false,
         });
 
-        if (parsed.profilePicture) {
-          setSavedProfilePicUrl(parsed.profilePicture);
-        }
-
-        // Hydrate country/state/city lists and selected ISOs
-        if (parsed.country) {
-          const countryObj = countriesList.find((c) => c.name === parsed.country);
+        if (pendingData.country) {
+          const countryObj = countriesList.find((c) => c.name === pendingData.country);
           if (countryObj) {
             setSelectedCountryIso(countryObj.isoCode);
             const states = State.getStatesOfCountry(countryObj.isoCode);
             setStatesList(states);
 
-            const stateObj = states.find((s) => s.name === parsed.state);
+            const stateObj = states.find((s) => s.name === pendingData.state);
             if (stateObj) {
               setSelectedStateIso(stateObj.isoCode);
               setCitiesList(City.getCitiesOfState(countryObj.isoCode, stateObj.isoCode));
             }
           }
         }
-      } catch (err) {
-        console.error("Failed to parse saved registration details.", err);
+        toast.info("In-progress registration details recovered.");
       }
+    } catch (err) {
+      console.error("Failed to load registration progress:", err);
     }
-  }, [reset, countriesList]);
+  };
+
+  useEffect(() => {
+    const pendingEmail = localStorage.getItem('auth.pendingEmail');
+    if (pendingEmail) {
+      loadProgress(pendingEmail);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (watchedEmail && watchedEmail.includes('@') && !loadedEmails.includes(watchedEmail)) {
+      const timer = setTimeout(() => {
+        loadProgress(watchedEmail);
+        setLoadedEmails((prev) => [...prev, watchedEmail]);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [watchedEmail, loadedEmails]);
 
   // Handle cascading triggers
   const handleCountryChange = (isoCode: string) => {
@@ -242,7 +292,7 @@ export default function RegisterPage() {
 
       toast.success("Account created successfully!");
       const returnedUser = response.data.data?.user;
-      
+
       // Save details excluding password
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { password, confirmPassword, ...restFields } = data;
@@ -270,10 +320,10 @@ export default function RegisterPage() {
 
         <div className="text-center mb-8 relative">
           <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent sm:text-4xl">
-            Create an Account
+            {t('auth.registerTitle')}
           </h2>
           <p className="mt-2 text-sm text-slate-500">
-            Please register your details below. Note that email and phone must be verified before account creation.
+            {t('auth.registerSubtitle')}
           </p>
         </div>
 
@@ -283,7 +333,7 @@ export default function RegisterPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
             <div className="md:col-span-1">
               <ImageUpload
-                label="Profile Picture"
+                label={t('profile.avatarLabel')}
                 value={profilePic || savedProfilePicUrl}
                 onChange={setProfilePic}
                 error={(errors as any).profilePicture?.message}
@@ -294,10 +344,10 @@ export default function RegisterPage() {
             <div className="md:col-span-2 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">First Name</label>
+                  <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.firstName')}</label>
                   <input
                     type="text"
-                    placeholder="Enter first name"
+                    placeholder={t('auth.firstNamePlaceholder')}
                     onKeyDown={(e) => {
                       if (e.key === ' ' && e.currentTarget.selectionStart === 0) {
                         e.preventDefault();
@@ -310,10 +360,10 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Last Name</label>
+                  <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.lastName')}</label>
                   <input
                     type="text"
-                    placeholder="Enter last name"
+                    placeholder={t('auth.lastNamePlaceholder')}
                     onKeyDown={(e) => {
                       if (e.key === ' ' && e.currentTarget.selectionStart === 0) {
                         e.preventDefault();
@@ -327,7 +377,7 @@ export default function RegisterPage() {
               </div>
 
               <VerifiableField
-                label="Email Address"
+                label={t('auth.emailAddress')}
                 type="email"
                 value={watchedEmail}
                 onChange={(val) => {
@@ -337,11 +387,12 @@ export default function RegisterPage() {
                 onVerifiedStateChange={setIsEmailVerified}
                 sendOtpEndpoint="/auth/pre-register/send-email-otp"
                 verifyOtpEndpoint="/auth/pre-register/verify-email-otp"
-                placeholder="name@company.com"
+                placeholder={t('auth.emailPlaceholder')}
+                onSendOtp={saveProgress}
               />
 
               <VerifiableField
-                label="Phone Number"
+                label={t('auth.phone')}
                 type="phone"
                 value={watchedPhone}
                 onChange={(val) => {
@@ -359,6 +410,7 @@ export default function RegisterPage() {
                 sendOtpExtraParams={{ email: watchedEmail }}
                 placeholder="9999999999"
                 disabled={!isEmailVerified}
+                onSendOtp={saveProgress}
               />
             </div>
           </div>
@@ -367,7 +419,7 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Gender</label>
+              <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.gender')}</label>
               <div className="flex gap-4 items-center h-full min-h-[46px] px-2 bg-white border border-slate-300 rounded-xl">
                 {['male', 'female', 'other'].map((g) => (
                   <label key={g} className="flex items-center gap-2 cursor-pointer text-slate-600 text-xs capitalize select-none font-semibold">
@@ -377,7 +429,7 @@ export default function RegisterPage() {
                       className="w-4 h-4 text-blue-600 bg-white border-slate-300 focus:ring-blue-500/20 focus:ring-2"
                       {...register('gender')}
                     />
-                    {g}
+                    {t(`auth.${g}`)}
                   </label>
                 ))}
               </div>
@@ -385,7 +437,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Date of Birth</label>
+              <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.dateOfBirth')}</label>
               <input
                 type="date"
                 max={todayString}
@@ -397,7 +449,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Preferred Contact Time (IST)</label>
+              <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.preferredContactTime')}</label>
               <input
                 type="time"
                 value={convert12to24(watch('preferredContactTime'))}
@@ -419,7 +471,7 @@ export default function RegisterPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <SearchableSelect
-                label="Country"
+                label={t('auth.country')}
                 placeholder="Select Country"
                 options={countriesList.map((c) => ({ value: c.isoCode, label: c.name }))}
                 value={selectedCountryIso}
@@ -431,7 +483,7 @@ export default function RegisterPage() {
 
             <div>
               <SearchableSelect
-                label="State"
+                label={t('auth.state')}
                 placeholder="Select State"
                 options={statesList.map((s) => ({ value: s.isoCode, label: s.name }))}
                 value={selectedStateIso}
@@ -444,7 +496,7 @@ export default function RegisterPage() {
 
             <div>
               <SearchableSelect
-                label="City"
+                label={t('auth.city')}
                 placeholder="Select City"
                 options={citiesList.map((c) => ({ value: c.name, label: c.name }))}
                 value={watch('city') || ''}
@@ -462,7 +514,7 @@ export default function RegisterPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <PasswordInput
-                label="Password"
+                label={t('auth.password')}
                 error={errors.password?.message}
                 registration={register('password')}
                 placeholder="••••••••"
@@ -497,25 +549,25 @@ export default function RegisterPage() {
           <input type="hidden" {...register('userId')} />
 
           <div className="space-y-3 mt-6">
-            <label className="flex items-start gap-3 cursor-pointer text-slate-600 text-xs leading-normal select-none font-medium">
+            <label className="flex items-start gap-3 cursor-pointer text-slate-650 text-xs leading-normal select-none font-medium">
               <input
                 type="checkbox"
                 className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500/20 focus:ring-2 bg-white"
                 {...register('termsAccepted')}
               />
               <span>
-                I agree to the <span className="text-blue-600 font-semibold underline hover:text-blue-800">Terms & Conditions</span> and consent to data storage on Cloudinary.
+                {t('auth.termsConsent')}
               </span>
             </label>
             {errors.termsAccepted && <span className="text-xs text-red-500 block">{errors.termsAccepted.message}</span>}
 
-            <label className="flex items-start gap-3 cursor-pointer text-slate-600 text-xs leading-normal select-none font-medium">
+            <label className="flex items-start gap-3 cursor-pointer text-slate-650 text-xs leading-normal select-none font-medium">
               <input
                 type="checkbox"
                 className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500/20 focus:ring-2 bg-white"
                 {...register('newsletterSubscribed')}
               />
-              <span>I would like to subscribe to the corporate monthly newsletter. (Optional)</span>
+              <span>{t('auth.newsletterSubscribe')}</span>
             </label>
           </div>
 
@@ -529,9 +581,9 @@ export default function RegisterPage() {
           {/* Action Trigger */}
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <span className="text-xs text-slate-500 font-semibold">
-              Already have an account?{' '}
+              {t('auth.alreadyHaveAccount')}{' '}
               <Link href={ROUTES.LOGIN} className="text-blue-600 hover:text-blue-800 font-semibold underline transition-colors">
-                Sign In
+                {t('auth.signInLink')}
               </Link>
             </span>
             <button
@@ -539,7 +591,7 @@ export default function RegisterPage() {
               disabled={isSubmitting || !isEmailVerified || !isPhoneVerified}
               className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-slate-100 px-8 py-3.5 rounded-xl text-sm font-bold shadow-md transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed outline-none"
             >
-              {isSubmitting ? 'Submitting Registry...' : watchedUserId ? 'Update and Submit' : 'Register Profile'}
+              {isSubmitting ? t('auth.submitting') : watchedUserId ? 'Update and Submit' : t('auth.registerButton')}
             </button>
           </div>
         </form>

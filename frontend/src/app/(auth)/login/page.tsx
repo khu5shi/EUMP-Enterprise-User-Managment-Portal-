@@ -5,17 +5,19 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { loginSchema } from '@/lib/zodSchemas';
 import { useAuthStore } from '@/store/authStore';
 import apiClient from '@/lib/axios';
 import PasswordInput from '@/components/shared/PasswordInput';
 import { ROUTES } from '@/constants/routes';
+import { useTranslation } from 'react-i18next';
 
 export default function LoginPage() {
   const router = useRouter();
   const { setUser, setTempVerification, isAuthenticated } = useAuthStore();
   const [formError, setFormError] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   const {
     register,
@@ -84,7 +86,7 @@ export default function LoginPage() {
 
         <div className="text-center mb-8 relative">
           <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent">
-            Enterprise Portal
+            EUMP Portal
           </h2>
           <p className="mt-2 text-sm text-slate-500">
             Please log in with your verified email credentials.
@@ -94,10 +96,10 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 relative">
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Email Address</label>
+            <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.emailAddress')}</label>
             <input
               type="text"
-              placeholder="name@company.com"
+              placeholder={t('auth.emailPlaceholder')}
               className="bg-white border border-slate-300 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-slate-800 text-sm outline-none transition-all focus:border-blue-600 focus:ring-4"
               {...register('email')}
             />
@@ -106,10 +108,10 @@ export default function LoginPage() {
 
           <div className="space-y-1">
             <PasswordInput
-              label="Password"
+              label={t('auth.password')}
               error={errors.password?.message}
               registration={register('password')}
-              placeholder="••••••••"
+              placeholder={t('auth.passwordPlaceholder')}
             />
           </div>
 
@@ -120,13 +122,13 @@ export default function LoginPage() {
                 className="rounded border-slate-300 text-blue-600 focus:ring-blue-500/20 bg-white"
                 {...register('rememberMe')}
               />
-              <span>Remember Me</span>
+              <span>{t('auth.rememberMe')}</span>
             </label>
             <Link
               href={ROUTES.FORGOT_PASSWORD}
               className="text-blue-650 hover:text-blue-800 font-semibold underline transition-colors"
             >
-              Forgot Password?
+              {t('auth.forgotPasswordLink')}
             </Link>
           </div>
 
@@ -142,14 +144,14 @@ export default function LoginPage() {
             disabled={isSubmitting}
             className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-slate-100 py-3.5 rounded-xl text-sm font-bold shadow-md transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed outline-none"
           >
-            {isSubmitting ? 'Authenticating Credentials...' : 'Sign In'}
+            {isSubmitting ? t('auth.authenticating') : t('auth.signIn')}
           </button>
 
           <div className="text-center pt-2">
             <span className="text-xs text-slate-500">
-              Don&apos;t have an account?{' '}
+              {t('auth.dontHaveAccount')}{' '}
               <Link href={ROUTES.REGISTER} className="text-blue-600 hover:text-blue-800 font-semibold underline transition-colors">
-                Sign Up
+                {t('auth.signUpLink')}
               </Link>
             </span>
           </div>

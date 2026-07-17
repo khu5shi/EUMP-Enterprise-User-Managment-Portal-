@@ -3,7 +3,9 @@ import {
   getProfile,
   updateProfile,
   updateProfilePicture,
-  deleteProfilePicture
+  deleteProfilePicture,
+  deleteAccount,
+  exportData
 } from '../controllers/user.controller';
 import {
   sendPhoneOTPForEmailChange,
@@ -38,6 +40,8 @@ const parseProfileFormData = (req: Request, res: Response, next: NextFunction) =
 router.put('/profile', parseProfileFormData, validate(updateProfileSchema), updateProfile);
 router.put('/profile-picture', handleProfilePictureUpload, updateProfilePicture);
 router.delete('/profile-picture', deleteProfilePicture);
+router.delete('/delete-account', deleteAccount);
+router.get('/export-data', exportData);
 
 // Email Change Flow routes
 router.post('/change-email/send-phone-otp', sendPhoneOTPForEmailChange);

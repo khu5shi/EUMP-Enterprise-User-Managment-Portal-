@@ -2,8 +2,10 @@ export const MESSAGES = {
   VALIDATION: {
     FIRST_NAME_REQUIRED: "Please note first name is required.",
     FIRST_NAME_INVALID: "Please enter a valid first name using only alphabets and single spaces.",
+    FIRST_NAME_CAPS: "First name must start with a capital letter.",
     LAST_NAME_REQUIRED: "Please note last name is required.",
     LAST_NAME_INVALID: "Please enter a valid last name using only alphabets and single spaces.",
+    LAST_NAME_CAPS: "Last name must start with a capital letter.",
     EMAIL_REQUIRED: "Please note email address is required.",
     EMAIL_INVALID: "Please enter a valid RFC-compliant email address.",
     PHONE_REQUIRED: "Please note phone number is required.",

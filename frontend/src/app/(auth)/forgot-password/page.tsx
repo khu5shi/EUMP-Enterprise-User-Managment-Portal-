@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
+import { toast } from '@/lib/toast';
 import { forgotPasswordSchema, resetPasswordSchema } from '@/lib/zodSchemas';
 import { useAuthStore } from '@/store/authStore';
 import apiClient from '@/lib/axios';
@@ -14,6 +15,7 @@ import { ROUTES } from '@/constants/routes';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const searchParams = useSearchParams();
   const step = searchParams.get('step'); // null or 'reset'
   
@@ -83,7 +85,7 @@ export default function ForgotPasswordPage() {
       if (response.data.data?.otpExpiresAt) {
         localStorage.setItem('auth.otpExpiry', String(response.data.data.otpExpiresAt));
       } else {
-        localStorage.setItem('auth.otpExpiry', String(Date.now() + 30 * 1000));
+        localStorage.setItem('auth.otpExpiry', String(Date.now() + 60 * 1000));
       }
       router.push(ROUTES.VERIFY_OTP);
     } catch (error: any) {
@@ -117,23 +119,23 @@ export default function ForgotPasswordPage() {
           <div>
             <div className="text-center mb-8">
               <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent">
-                Reset Password
+                {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'पासवर्ड रीसेट करें' : 'Reset Password'}
               </h2>
               <p className="mt-2 text-sm text-slate-500">
-                Please enter your registered email to request a reset code.
+                {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'कृपया रीसेट कोड का अनुरोध करने के लिए अपना पंजीकृत ईमेल दर्ज करें।' : 'Please enter your registered email to request a reset code.'}
               </p>
             </div>
 
             <form onSubmit={handleEmailSubmit(onEmailSubmit)} className="space-y-5">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Email Address</label>
+                <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.emailAddress')}</label>
                 <input
                   type="text"
-                  placeholder="name@company.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   className="bg-white border border-slate-300 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-slate-800 text-sm outline-none transition-all focus:border-blue-600 focus:ring-4"
                   {...registerEmail('email')}
                 />
-                {emailErrors.email && <span className="text-xs text-red-500">{emailErrors.email.message}</span>}
+                {emailErrors.email && <span className="text-xs text-red-500">{t(emailErrors.email.message || '')}</span>}
               </div>
 
               {/* Form-level Error Box (Inline) */}
@@ -148,12 +150,14 @@ export default function ForgotPasswordPage() {
                 disabled={isEmailSubmitting}
                 className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-slate-100 py-3.5 rounded-xl text-sm font-bold shadow-md transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed outline-none"
               >
-                {isEmailSubmitting ? 'Requesting Code...' : 'Send Reset Code'}
+                {isEmailSubmitting
+                  ? (t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'कोड का अनुरोध किया जा रहा है...' : 'Requesting Code...')
+                  : (t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'रीसेट कोड भेजें' : 'Send Reset Code')}
               </button>
 
               <div className="text-center pt-2">
                 <Link href={ROUTES.LOGIN} className="text-xs text-slate-650 hover:text-slate-800 underline transition-colors">
-                  Back to Sign In
+                  {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'साइन इन पर वापस जाएं' : 'Back to Sign In'}
                 </Link>
               </div>
             </form>
@@ -163,18 +167,18 @@ export default function ForgotPasswordPage() {
           <div>
             <div className="text-center mb-8">
               <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent">
-                New Password
+                {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'नया पासवर्ड' : 'New Password'}
               </h2>
               <p className="mt-2 text-sm text-slate-500 font-medium">
-                Set a strong passcode for {tempEmailForVerification || 'your account'}.
+                {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? `अपने खाते के लिए एक मजबूत पासवर्ड सेट करें: ${tempEmailForVerification || ''}` : `Set a strong passcode for ${tempEmailForVerification || 'your account'}.`}
               </p>
             </div>
 
             <form onSubmit={handlePasswordSubmit(onPasswordSubmit)} className="space-y-5">
               <div className="space-y-1.5">
                 <PasswordInput
-                  label="New Password"
-                  error={passwordErrors.password?.message}
+                  label={t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'नया पासवर्ड' : 'New Password'}
+                  error={passwordErrors.password?.message ? t(passwordErrors.password.message) : undefined}
                   registration={registerPassword('password')}
                   placeholder="••••••••"
                 />
@@ -197,8 +201,8 @@ export default function ForgotPasswordPage() {
               </div>
 
               <PasswordInput
-                label="Confirm New Password"
-                error={passwordErrors.confirmPassword?.message}
+                label={t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'नए पासवर्ड की पुष्टि करें' : 'Confirm New Password'}
+                error={passwordErrors.confirmPassword?.message ? t(passwordErrors.confirmPassword.message) : undefined}
                 registration={registerPassword('confirmPassword')}
                 placeholder="••••••••"
               />
@@ -215,12 +219,14 @@ export default function ForgotPasswordPage() {
                 disabled={isPasswordSubmitting}
                 className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-slate-100 py-3.5 rounded-xl text-sm font-bold shadow-md transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed outline-none"
               >
-                {isPasswordSubmitting ? 'Updating Passcode...' : 'Reset Password'}
+                {isPasswordSubmitting
+                  ? (t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'पासवर्ड अपडेट किया जा रहा है...' : 'Updating Passcode...')
+                  : (t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'पासवर्ड रीसेट करें' : 'Reset Password')}
               </button>
 
               <div className="text-center pt-2">
                 <Link href={ROUTES.LOGIN} className="text-xs text-slate-650 hover:text-slate-800 underline transition-colors">
-                  Cancel and Sign In
+                  {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'रद्द करें और साइन इन करें' : 'Cancel and Sign In'}
                 </Link>
               </div>
             </form>

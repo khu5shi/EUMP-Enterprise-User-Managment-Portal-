@@ -260,7 +260,8 @@ export const triggerEmployeePasswordResetService = async (
     actorEmail,
     'PASSWORD_RESET_ADMIN',
     employee._id.toString(),
-    employee.email
+    employee.email,
+    {}
   );
 };
 

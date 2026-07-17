@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 import { MESSAGES } from '../constants/messages';
 
 const NAME_REGEX = /^[a-zA-Z]+( [a-zA-Z]+)*$/;
@@ -38,13 +38,15 @@ export const registerSchema = z.object({
     .min(1, MESSAGES.VALIDATION.FIRST_NAME_REQUIRED)
     .min(2, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
     .max(100, "Please ensure first name is 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID),
+    .regex(NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
+    .refine((val) => /^[A-Z]/.test(val), MESSAGES.VALIDATION.FIRST_NAME_CAPS),
   lastName: z
     .string()
     .min(1, MESSAGES.VALIDATION.LAST_NAME_REQUIRED)
     .min(2, MESSAGES.VALIDATION.LAST_NAME_INVALID)
     .max(100, "Please ensure last name is 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID),
+    .regex(NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID)
+    .refine((val) => /^[A-Z]/.test(val), MESSAGES.VALIDATION.LAST_NAME_CAPS),
   email: emailSchema,
   phone: z
     .string()
@@ -184,13 +186,15 @@ export const updateProfileSchema = z.object({
     .min(1, MESSAGES.VALIDATION.FIRST_NAME_REQUIRED)
     .min(2, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
     .max(100, "Please ensure first name is 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID),
+    .regex(NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
+    .refine((val) => /^[A-Z]/.test(val), MESSAGES.VALIDATION.FIRST_NAME_CAPS),
   lastName: z
     .string()
     .min(1, MESSAGES.VALIDATION.LAST_NAME_REQUIRED)
     .min(2, MESSAGES.VALIDATION.LAST_NAME_INVALID)
     .max(100, "Please ensure last name is 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID),
+    .regex(NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID)
+    .refine((val) => /^[A-Z]/.test(val), MESSAGES.VALIDATION.LAST_NAME_CAPS),
   phone: z
     .string()
     .min(1, MESSAGES.VALIDATION.PHONE_REQUIRED)
@@ -242,5 +246,11 @@ export const createTaskSchema = z.object({
   dueTime: z
     .string()
     .min(1, MESSAGES.VALIDATION.DUE_TIME_REQUIRED),
+  userId: z
+    .string()
+    .optional(),
+  projectId: z
+    .string()
+    .optional(),
 });
 export default registerSchema;

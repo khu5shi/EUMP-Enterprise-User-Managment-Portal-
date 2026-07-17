@@ -25,7 +25,7 @@ export default function PasswordInput({
   return (
     <div className="w-full flex flex-col gap-1.5">
       {label && (
-        <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+        <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
           {label}
         </label>
       )}

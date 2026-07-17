@@ -20,6 +20,7 @@ import authRoutes from './routes/auth.routes';
 import userRoutes from './routes/user.routes';
 import taskRoutes from './routes/task.routes';
 import employeeRoutes from './routes/employee.routes';
+import projectRoutes from './routes/project.routes';
 
 const app = express();
 
@@ -76,6 +77,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/employees', employeeRoutes);
+app.use('/api/projects', projectRoutes);
 
 // Catch all unhandled routes (404)
 app.use('*', (req, res, next) => {

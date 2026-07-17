@@ -1,13 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
-import { 
-  registerUser, 
-  verifyRegisterOTP, 
-  resendVerificationOTP, 
-  loginUser, 
-  forgotPasswordService, 
-  verifyForgotPasswordOTP, 
-  resetPasswordService, 
-  refreshAccessTokenService, 
+import {
+  registerUser,
+  verifyRegisterOTP,
+  resendVerificationOTP,
+  loginUser,
+  forgotPasswordService,
+  verifyForgotPasswordOTP,
+  resetPasswordService,
+  refreshAccessTokenService,
   logoutUser,
   verifyPhoneOTPService,
   resendPhoneOTPService
@@ -21,14 +21,15 @@ import { ENV } from '../config/env';
 import { asyncHandler } from '../utils/asyncHandler';
 import { verifyAccessToken, generateResetToken, generateAccessToken, generateRefreshToken } from '../utils/generateTokens';
 import { PendingVerification } from '../models/pendingVerification.model';
+import { PendingRegistration } from '../models/pendingRegistration.model';
 import { User } from '../models/user.model';
 import { OTP } from '../models/otp.model';
 import { createAndSendOTP, createAndSendPhoneOTP, verifyOTP, verifyPhoneOTP } from '../services/otp.service';
 
 // Cookie helper
 const setTokenCookies = (
-  res: Response, 
-  accessToken: string, 
+  res: Response,
+  accessToken: string,
   refreshToken?: string
 ) => {
   const isProduction = ENV.NODE_ENV === 'production';
@@ -91,18 +92,20 @@ export const register = asyncHandler(async (req: Request, res: Response, next: N
       profilePicture,
       profilePicturePublicId,
       email: emailLower,
-      role: 'admin', // Force admin role for public signup
+      role: 'employee', // Force employee role for public signup
       isVerified: true,
       isPhoneVerified: true,
       employeeStatus: 'active',
+      tempPasswordChanged: true, // Self-signup user sets their own password!
       emailOtpResends: 0,
       phoneOtpResends: 0,
     };
 
     const user = await User.create(userData);
 
-    // Delete verification record
+    // Delete verification record and progress record
     await PendingVerification.deleteOne({ email: emailLower });
+    await PendingRegistration.deleteOne({ email: emailLower });
 
     // Generate tokens and log in user directly
     const accessToken = generateAccessToken(user._id.toString());
@@ -135,7 +138,7 @@ export const verifyRegister = asyncHandler(async (req: Request, res: Response) =
 export const resendOTP = asyncHandler(async (req: Request, res: Response) => {
   const { email, purpose } = req.body;
   const otpRecord = await resendVerificationOTP(email, purpose);
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, MESSAGES.AUTH.OTP_SENT)
@@ -156,7 +159,7 @@ export const verifyPhone = asyncHandler(async (req: Request, res: Response) => {
 export const resendPhoneOTPController = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as any).user?._id || verifyAccessToken(req.cookies.accessToken).userId;
   const otpRecord = await resendPhoneOTPService(userId.toString());
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, "Phone verification code sent successfully.")
@@ -192,7 +195,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
 export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
   const { email } = req.body;
   const otpRecord = await forgotPasswordService(email);
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, MESSAGES.AUTH.FORGOT_PASSWORD_SENT)
@@ -251,7 +254,7 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as any).user?._id || (req.cookies?.accessToken ? verifyAccessToken(req.cookies.accessToken).userId : null);
-  
+
   if (userId) {
     await logoutUser(userId.toString());
   }
@@ -291,7 +294,7 @@ export const preRegisterSendEmailOtp = asyncHandler(async (req: Request, res: Re
 
   // 5. Send OTP
   const otpRecord = await createAndSendOTP(emailLower, 'register');
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, "Verification code sent to your email.")
@@ -315,7 +318,7 @@ export const preRegisterVerifyEmailOtp = asyncHandler(async (req: Request, res: 
 
   try {
     await verifyOTP(emailLower, otp, 'register');
-    
+
     // Reset counters and verify
     pending.emailOtpAttempts = 0;
     pending.isEmailVerified = true;
@@ -370,7 +373,7 @@ export const preRegisterSendPhoneOtp = asyncHandler(async (req: Request, res: Re
 
   // 5. Send OTP
   const otpRecord = await createAndSendPhoneOTP(phone, emailLower, 'phone_verify');
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 30 * 1000;
+  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, "Verification code sent to your phone.")
@@ -397,7 +400,7 @@ export const preRegisterVerifyPhoneOtp = asyncHandler(async (req: Request, res: 
 
   try {
     await verifyPhoneOTP(phone, otp, 'phone_verify');
-    
+
     // Reset counters and verify
     pending.phoneOtpAttempts = 0;
     pending.isPhoneVerified = true;
@@ -419,7 +422,58 @@ export const preRegisterVerifyPhoneOtp = asyncHandler(async (req: Request, res: 
   }
 });
 
+export const saveRegistrationProgress = asyncHandler(async (req: Request, res: Response) => {
+  const { email } = req.body;
+  if (!email) {
+    throw new ApiError(STATUS_CODES.BAD_REQUEST, "Email address is required.");
+  }
+  const emailLower = email.toLowerCase();
+
+  let pending = await PendingRegistration.findOne({ email: emailLower });
+  if (!pending) {
+    pending = new PendingRegistration({ email: emailLower });
+  }
+
+  const fields = [
+    'phone', 'countryCode', 'firstName', 'lastName', 'gender',
+    'dateOfBirth', 'preferredContactTime', 'country', 'state', 'city',
+    'password', 'termsAccepted', 'newsletterSubscribed', 'consentGranted', 'consentTimestamp'
+  ];
+
+  fields.forEach(f => {
+    if (req.body[f] !== undefined) {
+      (pending as any)[f] = req.body[f];
+    }
+  });
+
+  await pending.save();
+
+  res.status(STATUS_CODES.OK).json(
+    new ApiResponse(STATUS_CODES.OK, null, "Progress saved successfully.")
+  );
+});
+
+export const loadRegistrationProgress = asyncHandler(async (req: Request, res: Response) => {
+  const email = req.query.email as string;
+  if (!email) {
+    throw new ApiError(STATUS_CODES.BAD_REQUEST, "Email address is required.");
+  }
+  const emailLower = email.toLowerCase();
+
+  const pending = await PendingRegistration.findOne({ email: emailLower });
+  if (!pending) {
+    return res.status(STATUS_CODES.OK).json(
+      new ApiResponse(STATUS_CODES.OK, null, "No progress found.")
+    );
+  }
+
+  res.status(STATUS_CODES.OK).json(
+    new ApiResponse(STATUS_CODES.OK, pending, "Registration progress retrieved.")
+  );
+});
 
 
 
- 
+
+
+
