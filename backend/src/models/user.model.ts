@@ -59,7 +59,7 @@ const userSchema = new Schema<IUser>({
   isPhoneVerified: { type: Boolean, default: false },
   phoneVerified: { type: Boolean, default: false },
   profileCompleted: { type: Boolean, default: false },
-  role: { type: String, enum: ['admin', 'employee'], default: 'admin' },
+  role: { type: String, enum: ['admin', 'employee'], default: 'employee' },
   employeeStatus: { type: String, enum: ['invited', 'pending_profile', 'pending_verification', 'active', 'temporary_blocked', 'permanent_blocked'], default: 'active' },
   employeeId: { type: String, unique: true, sparse: true },
   tempPasswordChanged: { type: Boolean, default: false },

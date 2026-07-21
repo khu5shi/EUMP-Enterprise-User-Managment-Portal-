@@ -100,21 +100,6 @@ export default function RegisterPage() {
   const watchedEmail = watch('email') || '';
   const watchedPhone = watch('phone') || '';
 
-  useEffect(() => {
-    if (watchedFirstName && watchedFirstName.includes(' ')) {
-      const parts = watchedFirstName.split(' ');
-      const first = parts[0];
-      const rest = parts.slice(1).join(' ').trim();
-
-      setValue('firstName', first, { shouldValidate: true });
-      if (rest) {
-        const currentLastName = watch('lastName') || '';
-        const newLastName = currentLastName ? `${rest} ${currentLastName}` : rest;
-        setValue('lastName', newLastName, { shouldValidate: true });
-      }
-    }
-  }, [watchedFirstName, setValue]);
-
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
@@ -347,32 +332,38 @@ export default function RegisterPage() {
                   <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.firstName')}</label>
                   <input
                     type="text"
+                    maxLength={100}
                     placeholder={t('auth.firstNamePlaceholder')}
                     onKeyDown={(e) => {
-                      if (e.key === ' ' && e.currentTarget.selectionStart === 0) {
+                      if (e.key === ' ') {
                         e.preventDefault();
                       }
                     }}
-                    className="bg-white border border-slate-300 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-slate-800 text-sm outline-none transition-all focus:border-blue-600 focus:ring-4"
+                    className={`bg-white border ${
+                      errors.firstName ? 'border-red-500 focus:ring-red-500/20' : 'border-slate-300 focus:ring-blue-500/20'
+                    } rounded-xl px-4 py-3 text-slate-800 text-sm outline-none transition-all focus:border-blue-600 focus:ring-4`}
                     {...register('firstName')}
                   />
-                  {errors.firstName && <span className="text-xs text-red-500">{errors.firstName.message}</span>}
+                  {errors.firstName && <span className="text-xs text-red-500 font-medium mt-0.5">{errors.firstName.message}</span>}
                 </div>
 
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-semibold text-slate-900 uppercase tracking-wider">{t('auth.lastName')}</label>
                   <input
                     type="text"
+                    maxLength={100}
                     placeholder={t('auth.lastNamePlaceholder')}
                     onKeyDown={(e) => {
                       if (e.key === ' ' && e.currentTarget.selectionStart === 0) {
                         e.preventDefault();
                       }
                     }}
-                    className="bg-white border border-slate-300 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-slate-800 text-sm outline-none transition-all focus:border-blue-600 focus:ring-4"
+                    className={`bg-white border ${
+                      errors.lastName ? 'border-red-500 focus:ring-red-500/20' : 'border-slate-300 focus:ring-blue-500/20'
+                    } rounded-xl px-4 py-3 text-slate-800 text-sm outline-none transition-all focus:border-blue-600 focus:ring-4`}
                     {...register('lastName')}
                   />
-                  {errors.lastName && <span className="text-xs text-red-500">{errors.lastName.message}</span>}
+                  {errors.lastName && <span className="text-xs text-red-500 font-medium mt-0.5">{errors.lastName.message}</span>}
                 </div>
               </div>
 
@@ -380,6 +371,7 @@ export default function RegisterPage() {
                 label={t('auth.emailAddress')}
                 type="email"
                 value={watchedEmail}
+                error={errors.email?.message}
                 onChange={(val) => {
                   setValue('email', val, { shouldValidate: true });
                   setIsEmailVerified(false);
@@ -395,6 +387,7 @@ export default function RegisterPage() {
                 label={t('auth.phone')}
                 type="phone"
                 value={watchedPhone}
+                error={errors.phone?.message}
                 onChange={(val) => {
                   setValue('phone', val, { shouldValidate: true });
                   setIsPhoneVerified(false);
@@ -408,7 +401,6 @@ export default function RegisterPage() {
                 sendOtpEndpoint="/auth/pre-register/send-phone-otp"
                 verifyOtpEndpoint="/auth/pre-register/verify-phone-otp"
                 sendOtpExtraParams={{ email: watchedEmail }}
-                placeholder="9999999999"
                 disabled={!isEmailVerified}
                 onSendOtp={saveProgress}
               />

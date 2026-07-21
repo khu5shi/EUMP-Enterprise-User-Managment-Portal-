@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { MESSAGES } from '../constants/messages';
 
-const NAME_REGEX = /^[a-zA-Z]+( [a-zA-Z]+)*$/;
-const PHONE_REGEX = /^[1-9]\d{9}$/;
+const FIRST_NAME_REGEX = /^[A-Z][a-zA-Z]*$/;
+const LAST_NAME_REGEX = /^[A-Z][a-zA-Z]*(?: [A-Za-z]+)*$/;
+const PHONE_REGEX = /^[1-9]\d{4,14}$/;
 const TIME_12H_REGEX = /^(0[1-9]|1[0-2]):[0-5][0-9]\s(AM|PM)$/;
 
 export const updateProfileSchema = z.object({
@@ -10,12 +11,12 @@ export const updateProfileSchema = z.object({
     .string({ required_error: MESSAGES.VALIDATION.FIRST_NAME_REQUIRED })
     .min(2, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
     .max(100, "First name must be 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID),
+    .regex(FIRST_NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID),
   lastName: z
     .string({ required_error: MESSAGES.VALIDATION.LAST_NAME_REQUIRED })
     .min(2, MESSAGES.VALIDATION.LAST_NAME_INVALID)
     .max(100, "Last name must be 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID),
+    .regex(LAST_NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID),
   phone: z
     .string()
     .regex(PHONE_REGEX, MESSAGES.VALIDATION.PHONE_INVALID)

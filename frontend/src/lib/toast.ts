@@ -84,10 +84,28 @@ const getTranslation = (message: any): any => {
   return message;
 };
 
+const ensurePoliteFormat = (msg: any): any => {
+  if (typeof msg !== 'string') return msg;
+  let trimmed = msg.trim().replace(/[!]+$/, '');
+  if (!trimmed) return msg;
+
+  if (!/^please\b/i.test(trimmed)) {
+    const firstCharLower = trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
+    trimmed = `Please ${firstCharLower}`;
+  } else {
+    trimmed = trimmed.replace(/^please\b/i, 'Please');
+  }
+
+  if (!trimmed.endsWith('.')) {
+    trimmed = `${trimmed}.`;
+  }
+  return trimmed;
+};
+
 export const toast = {
-  success: (message: any, options?: any) => sonnerToast.success(getTranslation(message), options),
-  error: (message: any, options?: any) => sonnerToast.error(getTranslation(message), options),
-  info: (message: any, options?: any) => sonnerToast.info(getTranslation(message), options),
-  warning: (message: any, options?: any) => sonnerToast.warning(getTranslation(message), options),
-  message: (message: any, options?: any) => sonnerToast.message(getTranslation(message), options),
+  success: (message: any, options?: any) => sonnerToast.success(ensurePoliteFormat(getTranslation(message)), options),
+  error: (message: any, options?: any) => sonnerToast.error(ensurePoliteFormat(getTranslation(message)), options),
+  info: (message: any, options?: any) => sonnerToast.info(ensurePoliteFormat(getTranslation(message)), options),
+  warning: (message: any, options?: any) => sonnerToast.warning(ensurePoliteFormat(getTranslation(message)), options),
+  message: (message: any, options?: any) => sonnerToast.message(ensurePoliteFormat(getTranslation(message)), options),
 };

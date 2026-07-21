@@ -74,6 +74,7 @@ interface VerifiableFieldProps {
   type: 'email' | 'phone';
   value: string;
   placeholder?: string;
+  error?: string;
   onChange: (val: string) => void;
   countryCode?: string;
   onChangeCountryCode?: (val: string) => void;
@@ -85,11 +86,27 @@ interface VerifiableFieldProps {
   onSendOtp?: () => void;
 }
 
+const isValidEmailFormat = (val: string): boolean => {
+  if (!val || val.length > 254) return false;
+  const parts = val.split('@');
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  if (!local || !domain || val.includes('..')) return false;
+  if (!domain.includes('.') || domain.startsWith('.') || domain.endsWith('.')) return false;
+  const domainParts = domain.split('.');
+  const tld = domainParts[domainParts.length - 1];
+  if (!/^[a-zA-Z]{2,}$/.test(tld)) return false;
+  const domainNameBeforeTld = domainParts.slice(0, -1).join('');
+  if (/^\d+$/.test(domainNameBeforeTld) || /[^a-zA-Z0-9\-]/.test(domainNameBeforeTld)) return false;
+  return true;
+};
+
 export default function VerifiableField({
   label,
   type,
   value,
   placeholder,
+  error,
   onChange,
   countryCode = '+91',
   onChangeCountryCode,
@@ -146,13 +163,18 @@ export default function VerifiableField({
       return;
     }
 
+    if (type === 'email' && !isValidEmailFormat(value)) {
+      setErrorMsg("Please enter a valid RFC-compliant email address.");
+      return;
+    }
+
     if (type === 'phone') {
       const cleaned = value.replace(/\D/g, '');
       if (cleaned.length < activeCountry.minLength || cleaned.length > activeCountry.maxLength) {
         if (activeCountry.minLength === activeCountry.maxLength) {
-          setErrorMsg(`Phone number must be exactly ${activeCountry.minLength} digits for ${activeCountry.name}.`);
+          setErrorMsg(`Please enter exactly ${activeCountry.minLength} digits for ${activeCountry.name}.`);
         } else {
-          setErrorMsg(`Phone number must be between ${activeCountry.minLength} and ${activeCountry.maxLength} digits for ${activeCountry.name}.`);
+          setErrorMsg(`Please enter between ${activeCountry.minLength} and ${activeCountry.maxLength} digits for ${activeCountry.name}.`);
         }
         return;
       }
@@ -185,9 +207,9 @@ export default function VerifiableField({
         onSendOtp();
       }
 
-      toast.success(`Verification code sent to your ${type}.`);
+      toast.success(`Please check your ${type}, a verification code has been sent.`);
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || `Failed to send verification code to ${type}.`);
+      setErrorMsg(err.response?.data?.message || `Please check details, failed to send verification code to ${type}.`);
     } finally {
       setLoading(false);
     }
@@ -209,9 +231,9 @@ export default function VerifiableField({
       setIsVerified(true);
       onVerifiedStateChange(true);
       setOtpSent(false);
-      toast.success(`${type === 'email' ? 'Email' : 'Phone'} verified successfully!`);
+      toast.success(`Please note your ${type === 'email' ? 'email' : 'phone'} has been successfully verified.`);
     } catch (err: any) {
-      const message = err.response?.data?.message || "Invalid verification code. Please try again.";
+      const message = err.response?.data?.message || "Please enter a valid verification code.";
       setErrorMsg(message);
       
       if (message.toLowerCase().includes("maximum verification attempts exceeded") || message.toLowerCase().includes("lockout")) {
@@ -255,6 +277,9 @@ export default function VerifiableField({
       setOtpSent(false);
     }
   };
+
+  const dynamicPlaceholder = placeholder || (type === 'phone' ? `Enter ${activeCountry.minLength}-digit mobile number` : 'Enter email address');
+  const isInputValidForOtp = type === 'email' ? isValidEmailFormat(value) : value.trim().length >= activeCountry.minLength;
 
   return (
     <div className="flex flex-col gap-1.5 w-full">
@@ -319,7 +344,7 @@ export default function VerifiableField({
                     ))
                   ) : (
                     <div className="p-4 text-center text-xs text-slate-500 font-semibold">
-                      No countries found.
+                      Please note no countries were found.
                     </div>
                   )}
                 </div>
@@ -330,6 +355,7 @@ export default function VerifiableField({
         <input
           type={type === 'email' ? 'email' : 'text'}
           value={value}
+          maxLength={type === 'email' ? 254 : activeCountry.maxLength}
           onChange={(e) => {
             onChange(e.target.value);
             if (isVerified) {
@@ -340,17 +366,19 @@ export default function VerifiableField({
               setOtpSent(false);
             }
           }}
-          placeholder={placeholder || (type === 'phone' ? `Enter ${activeCountry.minLength}-digit phone` : '')}
+          placeholder={dynamicPlaceholder}
           disabled={disabled || isVerified}
           autoComplete={type === 'email' ? 'email' : 'tel-national'}
-          className="flex-1 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-800 text-sm outline-none transition-all focus:border-blue-600 focus:ring-4 focus:ring-blue-500/20 disabled:opacity-75 disabled:cursor-not-allowed disabled:bg-slate-50 font-medium"
+          className={`flex-1 bg-white border ${
+            error || errorMsg ? 'border-red-500 focus:ring-red-500/20' : 'border-slate-300 focus:ring-blue-500/20'
+          } rounded-xl px-4 py-3 text-slate-800 text-sm outline-none transition-all focus:border-blue-600 focus:ring-4 disabled:opacity-75 disabled:cursor-not-allowed disabled:bg-slate-50 font-medium`}
         />
 
         {!isVerified && (
           <button
             type="button"
             onClick={handleSendOtp}
-            disabled={disabled || loading || cooldown > 0 || !value.trim()}
+            disabled={disabled || loading || cooldown > 0 || !isInputValidForOtp}
             className="px-4 py-3 bg-blue-600 hover:bg-blue-550 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 border border-transparent disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-all shrink-0 flex items-center justify-center gap-1.5 shadow-sm min-w-[85px]"
           >
             {loading ? (
@@ -367,7 +395,7 @@ export default function VerifiableField({
       {otpSent && !isVerified && (
         <div className="mt-2.5 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-left">
           <p className="text-[11px] text-slate-650 font-semibold mb-2">
-            Enter the 6-digit code sent to your registered {type === 'email' ? 'email' : 'phone number'}:
+            Please enter the 6-digit code sent to your registered {type === 'email' ? 'email' : 'phone number'}:
           </p>
           <div className="flex gap-2 items-center">
             {otpDigits.map((digit, idx) => (
@@ -399,8 +427,8 @@ export default function VerifiableField({
         </div>
       )}
 
-      {errorMsg && (
-        <span className="text-xs text-red-500 font-medium text-left leading-relaxed mt-0.5">{errorMsg}</span>
+      {(error || errorMsg) && (
+        <span className="text-xs text-red-500 font-medium text-left leading-relaxed mt-0.5">{error || errorMsg}</span>
       )}
     </div>
   );

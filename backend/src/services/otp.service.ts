@@ -58,7 +58,10 @@ export const verifyOTP = async (email: string, rawOTP: string, purpose: any): Pr
   const emailLower = email.toLowerCase();
   const otpRecord = await OTP.findOne({ email: emailLower, purpose });
 
-  if (!otpRecord) {
+  if (!otpRecord || (Date.now() - new Date(otpRecord.createdAt).getTime() > 60 * 1000)) {
+    if (otpRecord) {
+      await OTP.findByIdAndDelete(otpRecord._id);
+    }
     throw new ApiError(STATUS_CODES.BAD_REQUEST, MESSAGES.AUTH.OTP_EXPIRED);
   }
 

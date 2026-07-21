@@ -86,17 +86,34 @@ export const sendOTPEmail = async (email: string, otp: string, purpose: 'registe
     : 'Reset Password Verification - EUMP';
 
   const actionText = purpose === 'register'
-    ? 'verify your registration'
-    : 'reset your password';
+    ? 'complete your account registration'
+    : 'reset your account password';
 
-  const textContent = `Hello,\n\nYour one-time passcode (OTP) to ${actionText} is: ${otp}.\n\nThis passcode will expire in 5 minutes. If you did not request this code, please ignore this email.\n\nBest regards,\nEnterprise User Management Portal Team`;
+  const bodyContent = `
+    <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">One-Time Verification Passcode</h2>
+    <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
+      Hello,<br><br>
+      Please use the 6-digit passcode below to ${actionText}:
+    </p>
+    <div align="center" style="margin: 28px 0;">
+      <div style="display: inline-block; background-color: #f1f5f9; border: 2px dashed #2563eb; color: #1e3a8a; font-size: 32px; font-weight: 800; letter-spacing: 8px; padding: 16px 36px; border-radius: 16px; font-family: monospace;">
+        ${otp}
+      </div>
+    </div>
+    <p style="margin: 0 0 16px; font-size: 13px; line-height: 1.6; color: #dc2626; font-weight: 600;">
+      Please note that this passcode is valid for 60 seconds only.
+    </p>
+    <p style="margin: 0; font-size: 12px; color: #64748b;">
+      If you did not request this verification code, please ignore this email.
+    </p>
+  `;
 
   try {
     await transporter.sendMail({
       from: '"EUMP Security" <noreply@eump.com>',
       to: email,
       subject,
-      text: textContent,
+      html: wrapHtmlTemplate(subject, bodyContent),
     });
     logger.info(`OTP email successfully sent to ${email} for purpose: ${purpose}`);
   } catch (error) {

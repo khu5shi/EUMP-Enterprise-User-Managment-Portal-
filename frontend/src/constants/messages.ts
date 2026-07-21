@@ -1,15 +1,15 @@
 export const MESSAGES = {
   VALIDATION: {
     FIRST_NAME_REQUIRED: "Please note first name is required.",
-    FIRST_NAME_INVALID: "Please enter a valid first name using only alphabets and single spaces.",
-    FIRST_NAME_CAPS: "First name must start with a capital letter.",
+    FIRST_NAME_INVALID: "Please enter a valid first name starting with a capital letter, containing only letters and zero spaces.",
+    FIRST_NAME_CAPS: "Please start your first name with a capital letter.",
     LAST_NAME_REQUIRED: "Please note last name is required.",
-    LAST_NAME_INVALID: "Please enter a valid last name using only alphabets and single spaces.",
-    LAST_NAME_CAPS: "Last name must start with a capital letter.",
+    LAST_NAME_INVALID: "Please enter a valid last name starting with a capital letter, containing only letters and single spaces between words.",
+    LAST_NAME_CAPS: "Please start your last name with a capital letter.",
     EMAIL_REQUIRED: "Please note email address is required.",
     EMAIL_INVALID: "Please enter a valid RFC-compliant email address.",
     PHONE_REQUIRED: "Please note phone number is required.",
-    PHONE_INVALID: "Please enter a valid 10-digit phone number.",
+    PHONE_INVALID: "Please enter a valid phone number for the selected country code.",
     COUNTRY_CODE_REQUIRED: "Please note country code is required.",
     GENDER_REQUIRED: "Please note gender is required.",
     GENDER_INVALID: "Please select a valid gender.",
@@ -23,7 +23,7 @@ export const MESSAGES = {
     PASSWORD_REQUIRED: "Please note password is required.",
     PASSWORD_INVALID: "Please choose a password 8-128 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.",
     CONFIRM_PASSWORD_REQUIRED: "Please note confirm password is required.",
-    CONFIRM_PASSWORD_MISMATCH: "Passwords do not match. Please verify.",
+    CONFIRM_PASSWORD_MISMATCH: "Please ensure passwords match.",
     TERMS_REQUIRED: "Please accept the terms and conditions to register.",
     PROFILE_PICTURE_TOO_LARGE: "Please choose a smaller profile picture, maximum size allowed is 2MB.",
     PROFILE_PICTURE_INVALID_TYPE: "Please upload a valid image file. Supported types are JPEG, PNG, and SVG.",
@@ -37,3 +37,4 @@ export const MESSAGES = {
     ATTACHMENT_INVALID_TYPE: "Please upload a valid file. Supported types are JPEG, PNG, PDF, and DOCX.",
   },
 } as const;
+

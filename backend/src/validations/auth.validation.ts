@@ -2,8 +2,9 @@ import { z } from 'zod';
 import { MESSAGES } from '../constants/messages';
 
 // Regex Definitions
-const NAME_REGEX = /^[a-zA-Z]+( [a-zA-Z]+)*$/;
-const PHONE_REGEX = /^[1-9]\d{9}$/;
+const FIRST_NAME_REGEX = /^[A-Z][a-zA-Z]*$/;
+const LAST_NAME_REGEX = /^[A-Z][a-zA-Z]*(?: [A-Za-z]+)*$/;
+const PHONE_REGEX = /^[1-9]\d{4,14}$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-={}\[\]|\\:;"'<>,.?/~`])[^\s]{8,128}$/;
 const TIME_12H_REGEX = /^(0[1-9]|1[0-2]):[0-5][0-9]\s(AM|PM)$/;
 
@@ -51,12 +52,12 @@ export const registerSchema = z.object({
     .string({ required_error: MESSAGES.VALIDATION.FIRST_NAME_REQUIRED })
     .min(2, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
     .max(100, "First name must be 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID),
+    .regex(FIRST_NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID),
   lastName: z
     .string({ required_error: MESSAGES.VALIDATION.LAST_NAME_REQUIRED })
     .min(2, MESSAGES.VALIDATION.LAST_NAME_INVALID)
     .max(100, "Last name must be 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID),
+    .regex(LAST_NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID),
   email: emailSchema,
   phone: z
     .string({ required_error: MESSAGES.VALIDATION.PHONE_REQUIRED })

@@ -1,8 +1,9 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 import { MESSAGES } from '../constants/messages';
 
-const NAME_REGEX = /^[a-zA-Z]+( [a-zA-Z]+)*$/;
-const PHONE_REGEX = /^[1-9]\d{9}$/;
+const FIRST_NAME_REGEX = /^[A-Z][a-zA-Z]*$/;
+const LAST_NAME_REGEX = /^[A-Z][a-zA-Z]*(?: [A-Za-z]+)*$/;
+const PHONE_REGEX = /^[1-9]\d{4,14}$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-={}\[\]|\\:;"'<>,.?/~`])[^\s]{8,128}$/;
 const TIME_12H_REGEX = /^(0[1-9]|1[0-2]):[0-5][0-9]\s(AM|PM)$/;
 
@@ -38,15 +39,13 @@ export const registerSchema = z.object({
     .min(1, MESSAGES.VALIDATION.FIRST_NAME_REQUIRED)
     .min(2, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
     .max(100, "Please ensure first name is 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
-    .refine((val) => /^[A-Z]/.test(val), MESSAGES.VALIDATION.FIRST_NAME_CAPS),
+    .regex(FIRST_NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID),
   lastName: z
     .string()
     .min(1, MESSAGES.VALIDATION.LAST_NAME_REQUIRED)
     .min(2, MESSAGES.VALIDATION.LAST_NAME_INVALID)
     .max(100, "Please ensure last name is 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID)
-    .refine((val) => /^[A-Z]/.test(val), MESSAGES.VALIDATION.LAST_NAME_CAPS),
+    .regex(LAST_NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID),
   email: emailSchema,
   phone: z
     .string()
@@ -186,15 +185,13 @@ export const updateProfileSchema = z.object({
     .min(1, MESSAGES.VALIDATION.FIRST_NAME_REQUIRED)
     .min(2, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
     .max(100, "Please ensure first name is 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID)
-    .refine((val) => /^[A-Z]/.test(val), MESSAGES.VALIDATION.FIRST_NAME_CAPS),
+    .regex(FIRST_NAME_REGEX, MESSAGES.VALIDATION.FIRST_NAME_INVALID),
   lastName: z
     .string()
     .min(1, MESSAGES.VALIDATION.LAST_NAME_REQUIRED)
     .min(2, MESSAGES.VALIDATION.LAST_NAME_INVALID)
     .max(100, "Please ensure last name is 100 characters or less.")
-    .regex(NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID)
-    .refine((val) => /^[A-Z]/.test(val), MESSAGES.VALIDATION.LAST_NAME_CAPS),
+    .regex(LAST_NAME_REGEX, MESSAGES.VALIDATION.LAST_NAME_INVALID),
   phone: z
     .string()
     .min(1, MESSAGES.VALIDATION.PHONE_REQUIRED)
