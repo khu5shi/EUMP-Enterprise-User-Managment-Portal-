@@ -1,0 +1,59 @@
+# Authentication & Session Lifecycle
+
+## Overview
+
+The Enterprise User Management Portal (EUMP) uses a zero-client-storage cookie authentication architecture. Session security is maintained via asymmetric JSON Web Tokens (JWT) stored exclusively in HttpOnly, Secure, SameSite cookies.
+
+---
+
+## Token Lifecycle Specifications
+
+| Token Type | Storage Mechanism | Expiry Time | Purpose |
+|---|---|---|---|
+| **Access Token** | HttpOnly Cookie (`accessToken`) | `15 Minutes` | Authenticates short-lived API requests |
+| **Refresh Token** | HttpOnly Cookie (`refreshToken`) | `7 Days` | Silently rotates Access Tokens |
+| **CSRF Token** | JavaScript Accessible Cookie (`csrfToken`) | Session | Dual-token header validation (`X-CSRF-Token`) |
+
+---
+
+## Silent Token Rotation Workflow
+
+```
+[ Frontend Client ]                                      [ Backend Express Server ]
+        │                                                           │
+        │ 1. HTTP Request (e.g. GET /api/tasks)                    │
+        ├──────────────────────────────────────────────────────────►│
+        │                                                           │
+        │ 2. Returns 401 Unauthorized (Access Token Expired)       │
+        │◄──────────────────────────────────────────────────────────┤
+        │                                                           │
+        │ 3. Axios Interceptor Triggers:                            │
+        │    POST /api/auth/refresh-token                           │
+        ├──────────────────────────────────────────────────────────►│
+        │                                                           │
+        │ 4. Validates refreshToken cookie                          │
+        │    Issues fresh accessToken cookie                        │
+        │◄──────────────────────────────────────────────────────────┤
+        │                                                           │
+        │ 5. Retries Original Request seamlessly                     │
+        ├──────────────────────────────────────────────────────────►│
+```
+
+---
+
+## Pre-Registration Verification Flow
+
+To prevent bot registrations and invalid email/phone handles, registration is gated behind a 2-step OTP verification state machine:
+
+1. **Email OTP Verification:** User submits email via `POST /api/auth/pre-register/send-email-otp`. Nodemailer dispatches a 6-digit cryptographic code valid for 10 minutes.
+2. **Phone OTP Verification:** User submits phone number via `POST /api/auth/pre-register/send-phone-otp`. OTP verification state is stored in the `PendingVerification` MongoDB collection.
+3. **Registration Lock:** `POST /api/auth/register` verifies that `isEmailVerified` and `isPhoneVerified` are true in `PendingVerification` before creating the account.
+
+---
+
+## Contact Change Flow
+
+When an authenticated user requests to change their primary email or phone number:
+
+- **Email Change:** Requires verifying an OTP sent to their current registered phone number BEFORE allowing the entry of a new email address.
+- **Phone Change:** Requires verifying an OTP sent to their current registered email address BEFORE allowing the entry of a new phone number.
