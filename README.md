@@ -141,7 +141,7 @@ Project/
     ├── workflow.md          # DPDP 2023 Compliance & WCAG 2.1 AA Standards
     ├── deployment.md        # Environment Setup & Production Guidelines
     ├── testing.md           # QA Smoke Test Specifications
-    └── screenshots/         # UI Walkthrough Placeholders
+    └── screenshots/         # UI Walkthrough Catalog & Images
 ```
 
 ---
@@ -245,11 +245,23 @@ npm run dev
 
 ## Screenshots & UI Workflow
 
-Refer to [`docs/screenshots/README.md`](./docs/screenshots/README.md) for full visual walkthroughs covering:
-- **Authentication & Pre-Registration OTP Flow**
-- **Admin Security Dashboard & Audit Trail**
-- **Task & Project Management Directory**
-- **Unified Profile Management Modal**
+| Executive Dashboard (English Mode) | Executive Dashboard (Hindi i18n Mode) |
+|:---:|:---:|
+| ![Dashboard English](./docs/screenshots/dashboard_top.png) | ![Dashboard Hindi](./docs/screenshots/dashboard_hindi.png) |
+
+| Staff Registry Directory | Task Log Registry Directory |
+|:---:|:---:|
+| ![Staff Registry](./docs/screenshots/staff_registry.png) | ![Task Registry](./docs/screenshots/task_registry.png) |
+
+| Project Portfolio Management | Employee Analytics Dashboard |
+|:---:|:---:|
+| ![Project Portfolio](./docs/screenshots/project_portfolio.png) | ![Employee Analytics](./docs/screenshots/employee_analytics.png) |
+
+| User Registration (Clickable Terms Link) | DPDP Erasure Deletion Modal |
+|:---:|:---:|
+| ![Registration Screen](./docs/screenshots/register_page.png) | ![Delete Employee Modal](./docs/screenshots/delete_employee_modal.png) |
+
+Refer to [`docs/screenshots/README.md`](./docs/screenshots/README.md) for full visual walkthrough details.
 
 ---
 

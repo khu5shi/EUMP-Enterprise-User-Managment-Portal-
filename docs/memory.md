@@ -10,7 +10,6 @@ The Enterprise User Management Portal (EUMP) has completed its core database sch
 ---
 
 ## 2. Key Decisions History
-* **2026-07-22:** Added explicit audit logging (`logAction`) for avatar upload/deletion endpoints (`updateProfilePicture` and `deleteProfilePicture`) in `user.controller.ts` and formatted `profilePicture` field as `Updated: Profile Picture` in Audit Trail event details.
 * **2026-07-22:** Updated profile controller (`user.controller.ts`) to compare submitted values against existing database values, logging ONLY genuinely modified fields (e.g. `Updated: City`) in audit metadata instead of all submitted form keys.
 * **2026-07-22:** Truncated long field lists in Security Audit Trail Log table to a clean single line with 3-item limit followed by `...` (e.g., `Updated: First Name, Last Name, Gender...`) and added full hover tooltip inspection.
 * **2026-07-22:** Fixed audit trail action naming (`ADMIN_UPDATED` for Admin accounts vs `EMPLOYEE_UPDATED`) and converted raw JSON metadata strings in the Security Audit Trail Log table into clean, human-readable sentences (e.g., `Updated: First Name, Last Name`, `Status: Active ➔ Temporary Blocked`).

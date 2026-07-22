@@ -1078,7 +1078,17 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                         className="rounded border-slate-300 text-blue-600 focus:ring-blue-500/20 bg-white mt-0.5"
                       />
                       <span>
-                        I agree to the Enterprise User Registry Terms of Use and Privacy Policy. I confirm that all details provided are accurate.
+                        I agree to the Enterprise User Registry{' '}
+                        <a
+                          href="/terms-and-conditions.pdf"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-blue-600 underline hover:text-blue-800 font-semibold"
+                        >
+                          Terms of Use &amp; Privacy Policy
+                        </a>
+                        . I confirm that all details provided are accurate.
                       </span>
                     </label>
                   </div>

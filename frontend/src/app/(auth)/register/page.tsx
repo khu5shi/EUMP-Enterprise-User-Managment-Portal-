@@ -46,7 +46,7 @@ const convert12to24 = (time12: string): string => {
 export default function RegisterPage() {
   const router = useRouter();
   const { setUser, isAuthenticated } = useAuthStore();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [profilePic, setProfilePic] = useState<File | null>(null);
   const [savedProfilePicUrl, setSavedProfilePicUrl] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -548,7 +548,35 @@ export default function RegisterPage() {
                 {...register('termsAccepted')}
               />
               <span>
-                {t('auth.termsConsent')}
+                {i18n.language === 'hi' ? (
+                  <>
+                    मैं{' '}
+                    <a
+                      href="/terms-and-conditions.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-blue-600 underline hover:text-blue-800 font-semibold"
+                    >
+                      नियम और शर्तों
+                    </a>{' '}
+                    से सहमत हूँ और स्पष्ट रूप से प्रमाणीकरण और पोर्टल सेवाओं के लिए अपने व्यक्तिगत डेटा के संग्रह, प्रसंस्करण और भंडारण के लिए सहमति देता हूँ।
+                  </>
+                ) : (
+                  <>
+                    I agree to the{' '}
+                    <a
+                      href="/terms-and-conditions.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-blue-600 underline hover:text-blue-800 font-semibold"
+                    >
+                      Terms &amp; Conditions
+                    </a>{' '}
+                    and explicitly consent to the collection, processing, and storage of my personal data for authentication and portal services.
+                  </>
+                )}
               </span>
             </label>
             {errors.termsAccepted && <span className="text-xs text-red-500 block">{errors.termsAccepted.message}</span>}
