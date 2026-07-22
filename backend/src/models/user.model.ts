@@ -43,7 +43,7 @@ const isFieldRequired = function (this: any) {
 const userSchema = new Schema<IUser>({
   firstName: { type: String, required: isFieldRequired, trim: true, maxlength: 100 },
   lastName: { type: String, required: isFieldRequired, trim: true, maxlength: 100 },
-  email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true, maxlength: 254 },
+  email: { type: String, required: true, lowercase: true, trim: true, index: true, maxlength: 254 },
   phone: { type: String, required: isFieldRequired, trim: true },
   countryCode: { type: String, required: isFieldRequired, trim: true },
   gender: { type: String, required: isFieldRequired, enum: ['male', 'female', 'other'] },
@@ -73,6 +73,9 @@ const userSchema = new Schema<IUser>({
   newsletterSubscribed: { type: Boolean, default: false },
   refreshToken: { type: String, default: null, select: false },
 }, { timestamps: true });
+
+// Enforce unique email ONLY among active users (isDeleted: false) for DPDP compliance and re-registrations
+userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { isDeleted: false } });
 
 userSchema.pre<IUser>('save', async function (next) {
   if (this.firstName) {

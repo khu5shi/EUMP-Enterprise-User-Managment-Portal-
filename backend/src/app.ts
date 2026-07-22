@@ -24,8 +24,11 @@ import projectRoutes from './routes/project.routes';
 
 const app = express();
 
-// Security Headers
-app.use(helmet());
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './config/swagger';
+
+// Security Headers (Configured to allow Swagger UI inline assets)
+app.use(helmet({ contentSecurityPolicy: false }));
 
 // Cross-Origin Resource Sharing
 app.use(
@@ -71,6 +74,15 @@ app.use(
 app.get('/health', (req, res) => {
   res.status(STATUS_CODES.OK).json({ status: 'healthy', timestamp: new Date() });
 });
+
+// Dedicated CSRF token initialization endpoint
+app.get('/api/csrf-token', (req, res) => {
+  const csrfToken = req.cookies?.csrfToken || '';
+  res.status(STATUS_CODES.OK).json({ status: 'success', csrfToken });
+});
+
+// Swagger API Interactive Documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // API Routes mounting
 app.use('/api/auth', authRoutes);

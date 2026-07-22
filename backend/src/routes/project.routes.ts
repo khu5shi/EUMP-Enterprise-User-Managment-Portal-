@@ -10,10 +10,31 @@ import { isAuthenticate, isFullyActive, hasRole } from '../middlewares/auth.midd
 
 const router = Router();
 
+/**
+ * @openapi
+ * tags:
+ *   name: Projects
+ *   description: Enterprise project management endpoints
+ */
+
 // Apply authentication guards to all project routes
 router.use(isAuthenticate);
 router.use(isFullyActive);
 
+/**
+ * @openapi
+ * /api/projects:
+ *   get:
+ *     summary: Fetch active enterprise projects
+ *     tags: [Projects]
+ *     security:
+ *       - cookieAuth: []
+ *   post:
+ *     summary: Create a project (Admin only)
+ *     tags: [Projects]
+ *     security:
+ *       - cookieAuth: []
+ */
 router.get('/', getProjects);
 router.get('/:id', getProject);
 router.post('/', hasRole(['admin']), createProject);

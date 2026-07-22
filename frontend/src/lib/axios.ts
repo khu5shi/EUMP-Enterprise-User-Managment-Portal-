@@ -19,9 +19,21 @@ const getCookie = (name: string): string => {
 };
 
 apiClient.interceptors.request.use(
-  (config) => {
+  async (config) => {
     if (typeof document !== 'undefined') {
-      const csrfToken = getCookie('csrfToken');
+      const isMutating = ['post', 'put', 'delete', 'patch'].includes(config.method?.toLowerCase() || '');
+      let csrfToken = getCookie('csrfToken');
+
+      // Pre-fetch CSRF token if missing on mutating requests
+      if (isMutating && !csrfToken && !config.url?.includes('/csrf-token')) {
+        try {
+          const res = await axios.get(`${API_URL.replace(/\/api$/, '')}/api/csrf-token`, { withCredentials: true });
+          csrfToken = res.data?.csrfToken || getCookie('csrfToken');
+        } catch (e) {
+          // Non-blocking fallback
+        }
+      }
+
       if (csrfToken) {
         config.headers['X-CSRF-Token'] = csrfToken;
       }

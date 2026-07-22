@@ -849,12 +849,50 @@ export default function DashboardPage() {
                       <tr key={log._id} className="hover:bg-slate-50/40">
                         <td className="px-6 py-4 font-bold text-slate-800">{log.actorEmail}</td>
                         <td className="px-6 py-4">
-                          <span className="inline-flex px-2 py-0.5 rounded font-mono text-[9px] uppercase font-bold bg-blue-50 text-blue-700 border border-blue-150">
+                          <span className={`inline-flex px-2 py-0.5 rounded font-mono text-[9px] uppercase font-bold border ${log.action.includes('ADMIN') || log.action.includes('PROFILE') ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-blue-50 text-blue-700 border-blue-150'}`}>
                             {log.action}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-slate-600">{log.targetEmail || '—'}</td>
-                        <td className="px-6 py-4 text-slate-450 font-mono text-[10px] max-w-xs truncate">{JSON.stringify(log.metadata)}</td>
+                        <td className="px-6 py-4 text-slate-600 font-sans text-xs max-w-[280px]">
+                          {(() => {
+                            if (!log.metadata || Object.keys(log.metadata).length === 0) {
+                              return <span className="text-slate-400 font-mono text-[10px]">—</span>;
+                            }
+                            if (log.metadata.fieldsUpdated && Array.isArray(log.metadata.fieldsUpdated)) {
+                              if (log.metadata.fieldsUpdated.length === 0) {
+                                return <span className="text-slate-400 font-mono text-[10px]">—</span>;
+                              }
+                              const rawList = log.metadata.fieldsUpdated.map((f: string) => {
+                                if (f === 'profilePicture' || f === 'profilePicturePublicId') return 'Profile Picture';
+                                return f.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                              });
+                              const fullText = `Updated: ${rawList.join(', ')}`;
+                              const truncatedText = rawList.length > 3 
+                                ? `Updated: ${rawList.slice(0, 3).join(', ')}...` 
+                                : fullText;
+                              return (
+                                <span className="font-semibold text-slate-700 truncate block cursor-help" title={fullText}>
+                                  {truncatedText}
+                                </span>
+                              );
+                            }
+                            if (log.metadata.oldStatus && log.metadata.newStatus) {
+                              return (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 truncate max-w-full block">
+                                  Status: <span className="capitalize">{log.metadata.oldStatus.replace('_', ' ')}</span>
+                                  <span className="text-slate-400">➔</span>
+                                  <span className="capitalize text-blue-600 font-bold">{log.metadata.newStatus.replace('_', ' ')}</span>
+                                </span>
+                              );
+                            }
+                            if (log.metadata.dpdpCompliantErasure) {
+                              return <span className="font-bold text-emerald-600">DPDP Erasure & Anonymized</span>;
+                            }
+                            const readableSummary = Object.entries(log.metadata).map(([k, v]) => `${k}: ${v}`).join(' | ');
+                            return <span className="text-slate-600 truncate max-w-[260px] block font-medium cursor-help" title={readableSummary}>{readableSummary}</span>;
+                          })()}
+                        </td>
                         <td className="px-6 py-4 text-slate-500">{new Date(log.timestamp).toLocaleString()}</td>
                       </tr>
                     ))

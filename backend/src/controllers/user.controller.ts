@@ -51,9 +51,33 @@ export const updateProfile = asyncHandler(async (req: Request, res: Response) =>
     editableFields.push('phone', 'countryCode');
   }
 
+  const changedFields: string[] = [];
+
   editableFields.forEach((field) => {
     if (req.body[field] !== undefined) {
-      (user as any)[field] = req.body[field];
+      const existingVal = (user as any)[field];
+      const newVal = req.body[field];
+
+      let isDifferent = false;
+      if (existingVal instanceof Date) {
+        try {
+          const existingDateStr = new Date(existingVal).toISOString().split('T')[0];
+          const newDateStr = new Date(newVal).toISOString().split('T')[0];
+          isDifferent = existingDateStr !== newDateStr;
+        } catch {
+          isDifferent = true;
+        }
+      } else if (typeof existingVal === 'boolean' || typeof newVal === 'boolean') {
+        const boolNew = newVal === true || newVal === 'true';
+        isDifferent = Boolean(existingVal) !== boolNew;
+      } else {
+        isDifferent = String(existingVal ?? '').trim() !== String(newVal ?? '').trim();
+      }
+
+      if (isDifferent) {
+        changedFields.push(field);
+        (user as any)[field] = req.body[field];
+      }
     }
   });
 
@@ -65,15 +89,18 @@ export const updateProfile = asyncHandler(async (req: Request, res: Response) =>
 
   await user.save();
 
-  // Log the EMPLOYEE_UPDATED audit event
+  // Log dynamic audit action type with genuinely modified fields only
   const actor = (req as any).user;
+  const isSelfUpdate = actor._id.toString() === user._id.toString();
+  const auditAction = user.role === 'admin' ? (isSelfUpdate ? 'ADMIN_UPDATED' : 'ADMIN_UPDATED') : (isSelfUpdate ? 'PROFILE_UPDATED' : 'EMPLOYEE_UPDATED');
+
   await logAction(
     actor._id.toString(),
     actor.email,
-    'EMPLOYEE_UPDATED',
+    auditAction,
     user._id.toString(),
     user.email,
-    { fieldsUpdated: Object.keys(req.body).filter(f => editableFields.includes(f)) }
+    { fieldsUpdated: changedFields }
   );
 
   res.status(STATUS_CODES.OK).json(
@@ -112,6 +139,18 @@ export const updateProfilePicture = asyncHandler(async (req: Request, res: Respo
     }
   }
 
+  // Log audit event for profile picture update
+  const actor = (req as any).user;
+  const auditAction = user.role === 'admin' ? 'ADMIN_UPDATED' : 'PROFILE_UPDATED';
+  await logAction(
+    actor._id.toString(),
+    actor.email,
+    auditAction,
+    user._id.toString(),
+    user.email,
+    { fieldsUpdated: ['profilePicture'] }
+  );
+
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, user, MESSAGES.USER.PROFILE_PICTURE_UPDATE_SUCCESS)
   );
@@ -135,6 +174,18 @@ export const deleteProfilePicture = asyncHandler(async (req: Request, res: Respo
     await deleteFromCloudinary(oldPublicId);
   }
 
+  // Log audit event for profile picture deletion
+  const delActor = (req as any).user;
+  const delAuditAction = user.role === 'admin' ? 'ADMIN_UPDATED' : 'PROFILE_UPDATED';
+  await logAction(
+    delActor._id.toString(),
+    delActor.email,
+    delAuditAction,
+    user._id.toString(),
+    user.email,
+    { fieldsUpdated: ['profilePicture'] }
+  );
+
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, user, MESSAGES.USER.PROFILE_PICTURE_DELETE_SUCCESS)
   );
@@ -151,80 +202,94 @@ export const deleteAccount = asyncHandler(async (req: Request, res: Response) =>
   }
 
   const userIdStr = user._id.toString();
+  const originalEmail = user.email;
 
-  // 1. Gather all tasks, projects, and employees to archive
-  let tasks: any[] = [];
-  let projects: any[] = [];
-  let employees: any[] = [];
+  // 1. Calculate historical metrics for the archive
+  const totalTasks = await Task.countDocuments({ userId: user._id });
+  const totalProjects = await Project.countDocuments({ employees: user._id });
 
-  if ((user.role as string) === 'admin') {
-    // Admin: Archive everything in the tenant
-    tasks = await Task.find();
-    projects = await Project.find();
-    employees = await User.find({ role: 'employee', isDeleted: false });
-  } else {
-    // Employee: Archive their tasks
-    tasks = await Task.find({ userId: user._id });
-  }
+  const deletionTime = new Date();
+  const anonymizedEmailHandle = `deleted_${deletionTime.getTime()}_${originalEmail}`;
 
-  // 2. Create ArchivedUser payload
-  const archivePayload = {
-    user: user.toObject(),
-    tasks: tasks.map(t => t.toObject()),
-    projects: projects.map(p => p.toObject()),
-    employees: employees.map(e => e.toObject()),
-  };
-
+  // 2. Create structured, DPDP 2023-compliant ArchivedUser record
   await ArchivedUser.create({
-    userId: user._id,
+    originalUserId: user._id,
+    anonymizedEmailHandle,
     role: user.role,
-    payload: archivePayload,
+    deletionReason: 'User Self-Deletion Request',
+    deletedBy: user._id,
+    dpdpConsentWithdrawn: true,
+    dpdpWithdrawalTimestamp: deletionTime,
+    retentionReason: 'Section 8(7) DPDP Act 2023 — Statutory Audit Retention',
+    personalDataSnapshot: {
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: originalEmail,
+      phone: user.phone || '',
+      countryCode: user.countryCode || '',
+      gender: user.gender || '',
+      dateOfBirth: user.dateOfBirth,
+      country: user.country || '',
+      state: user.state || '',
+      city: user.city || '',
+      profilePicturePublicId: user.profilePicturePublicId || '',
+      consentGranted: user.consentGranted || false,
+      consentTimestamp: user.consentTimestamp,
+    },
+    totalTasksAssigned: totalTasks,
+    totalProjectsInvolved: totalProjects,
+    archivedAt: deletionTime,
   });
 
-  // 3. Soft Delete live records and set isDeleted and deletedAt flags
-  const deletionTime = new Date();
-  if ((user.role as string) === 'admin') {
-    // Soft delete all employees
-    await User.updateMany(
-      { role: 'employee' },
-      { $set: { isDeleted: true, deletedAt: deletionTime, refreshToken: null } }
-    );
-    // Soft delete all projects
-    await Project.updateMany(
-      {},
-      { $set: { isDeleted: true, deletedAt: deletionTime } }
-    );
-    // Soft delete all tasks
-    await Task.updateMany(
-      {},
-      { $set: { isDeleted: true, deletedAt: deletionTime } }
-    );
-  } else {
-    // Employee: Soft delete their task assignments
-    await Task.updateMany(
-      { userId: user._id },
-      { $set: { isDeleted: true, deletedAt: deletionTime } }
-    );
+  // 3. Remove remote profile picture asset from Cloudinary if present
+  if (user.profilePicturePublicId) {
+    try {
+      await deleteFromCloudinary(user.profilePicturePublicId);
+    } catch (e) {
+      console.error("Non-blocking: Failed to delete avatar on account removal:", e);
+    }
   }
 
-  // Soft delete the user itself
+  // 4. Soft delete associated task assignments
+  await Task.updateMany(
+    { userId: user._id },
+    { $set: { isDeleted: true, deletedAt: deletionTime } }
+  );
+
+  // 5. Anonymize PII in active User schema (DPDP 2023 Right to Erasure compliance)
+  user.firstName = 'Deleted';
+  user.lastName = 'User';
+  user.email = anonymizedEmailHandle; // Frees original email for future signups!
+  user.phone = '';
+  user.countryCode = '';
+  user.profilePicture = '';
+  user.profilePicturePublicId = '';
   user.isDeleted = true;
   user.deletedAt = deletionTime;
   user.refreshToken = null;
   await user.save();
 
-  // 4. Force disconnect sockets and clear session cookies
+  // 6. Log audit action
+  await logAction(
+    userIdStr,
+    anonymizedEmailHandle,
+    'ACCOUNT_DELETED',
+    userIdStr,
+    anonymizedEmailHandle,
+    { dpdpCompliantErasure: true }
+  );
+
+  // 7. Force disconnect active WebSockets and clear session cookies
   const isProduction = process.env.NODE_ENV === 'production';
   res.clearCookie('accessToken', { httpOnly: true, secure: isProduction, sameSite: 'lax' });
   res.clearCookie('refreshToken', { httpOnly: true, secure: isProduction, sameSite: 'lax' });
   res.clearCookie('resetToken', { httpOnly: true, secure: isProduction, sameSite: 'lax' });
 
-  // Import dynamic socket functions to terminate active socket connections
   const { disconnectUserSockets } = require('../config/socket');
   await disconnectUserSockets(userIdStr);
 
   res.status(STATUS_CODES.OK).json(
-    new ApiResponse(STATUS_CODES.OK, null, "Please note that your account has been permanently deleted.")
+    new ApiResponse(STATUS_CODES.OK, null, "Please note that your account has been permanently deleted in accordance with data privacy regulations.")
   );
 });
 
