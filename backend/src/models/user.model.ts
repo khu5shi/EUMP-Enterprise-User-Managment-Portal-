@@ -43,7 +43,7 @@ const isFieldRequired = function (this: any) {
 const userSchema = new Schema<IUser>({
   firstName: { type: String, required: isFieldRequired, trim: true, maxlength: 100 },
   lastName: { type: String, required: isFieldRequired, trim: true, maxlength: 100 },
-  email: { type: String, required: true, lowercase: true, trim: true, index: true, maxlength: 254 },
+  email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
   phone: { type: String, required: isFieldRequired, trim: true },
   countryCode: { type: String, required: isFieldRequired, trim: true },
   gender: { type: String, required: isFieldRequired, enum: ['male', 'female', 'other'] },
