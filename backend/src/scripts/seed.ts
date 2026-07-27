@@ -11,7 +11,7 @@ const seedAdmin = async () => {
     await connectDB();
 
     const email = (process.env.ADMIN_EMAIL || 'khushiwork44@gmail.com').toLowerCase();
-    const password = process.env.ADMIN_PASSWORD || 'Admin@12345';
+    const password = process.env.ADMIN_PASSWORD || 'Admin@777777';
 
     const existingAdmin = await User.findOne({ role: 'admin' });
     if (existingAdmin) {
