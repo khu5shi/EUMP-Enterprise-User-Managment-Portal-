@@ -1,25 +1,39 @@
 # Dependencies
 **/node_modules/
 
-# Local env files
+# Local environment and secrets
 **/.env
-**/.env.local
-**/.env.*.local
+**/.env.*
+!**/.env.example
 
-# Next.js build output
+# Build and tool output
 **/.next/
-
-# Node compilation build outputs
 **/dist/
 **/build/
 **/out/
+**/.turbo/
+**/.cache/
+**/*.tsbuildinfo
 
-# Logs
+# Logs and local reports
 **/*.log
+**/logs/
+**/coverage/
 
-# Editor and System files
+# Local editor and operating-system files
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-.memorey.md/
+**/.vscode/
+**/.idea/
+*.swp
+*.swo
+
+# Deployment and generated certificates
+**/.vercel/
+**/*.pem
+
+# Agent instructions and project memory are local workspace metadata
+**/AGENTS.md
+**/CLAUDE.md
+**/memory.md
+**/.memorey.md
