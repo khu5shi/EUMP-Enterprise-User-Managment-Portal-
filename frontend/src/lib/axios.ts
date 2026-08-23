@@ -1,6 +1,12 @@
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/+$/, '');
+
+if (!BACKEND_URL) {
+  throw new Error('NEXT_PUBLIC_BACKEND_URL is not configured.');
+}
+
+const API_URL = `${BACKEND_URL}/api`;
 
 export const apiClient = axios.create({
   baseURL: API_URL,
@@ -27,7 +33,7 @@ apiClient.interceptors.request.use(
       // Pre-fetch CSRF token if missing on mutating requests
       if (isMutating && !csrfToken && !config.url?.includes('/csrf-token')) {
         try {
-          const res = await axios.get(`${API_URL.replace(/\/api$/, '')}/api/csrf-token`, { withCredentials: true });
+          const res = await axios.get(`${BACKEND_URL}/api/csrf-token`, { withCredentials: true });
           csrfToken = res.data?.csrfToken || getCookie('csrfToken');
         } catch (e) {
           // Non-blocking fallback

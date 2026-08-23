@@ -6,11 +6,9 @@ import { useAuthStore } from '@/store/authStore';
 import { ROUTES } from '@/constants/routes';
 import Navbar from '@/components/layout/Navbar';
 import Sidebar from '@/components/layout/Sidebar';
-import apiClient from '@/lib/axios';
+import apiClient, { BACKEND_URL } from '@/lib/axios';
 import { toast } from '@/lib/toast';
 import { io } from 'socket.io-client';
-
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5001';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -25,7 +23,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (!isAuthenticated || !user) return;
 
-    const socket = io(SOCKET_URL, {
+    const socket = io(BACKEND_URL, {
       withCredentials: true,
       transports: ['polling', 'websocket'],
     });
