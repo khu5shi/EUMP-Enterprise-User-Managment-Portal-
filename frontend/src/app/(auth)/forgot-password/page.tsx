@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
 import { forgotPasswordSchema, resetPasswordSchema } from '@/lib/zodSchemas';
@@ -13,28 +14,45 @@ import apiClient from '@/lib/axios';
 import PasswordInput from '@/components/shared/PasswordInput';
 import { ROUTES } from '@/constants/routes';
 
+const getApiErrorMessage = (error: unknown, fallback: string): string => {
+  if (axios.isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message || fallback;
+  }
+  return fallback;
+};
+
 export default function ForgotPasswordPage() {
   const router = useRouter();
   const { t } = useTranslation();
   const searchParams = useSearchParams();
   const step = searchParams.get('step'); // null or 'reset'
   
-  const { setTempVerification, tempEmailForVerification, isAuthenticated } = useAuthStore();
+  const { tempEmailForVerification, isAuthenticated } = useAuthStore();
+  const [linkResetToken, setLinkResetToken] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
+    if (token) {
+      setLinkResetToken(token);
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
 
   // Redirect if logged in
   useEffect(() => {
-    if (isAuthenticated) {
+    const hasLinkToken = new URLSearchParams(window.location.hash.slice(1)).has('token');
+    if (isAuthenticated && !hasLinkToken && !linkResetToken) {
       router.replace(ROUTES.DASHBOARD);
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, linkResetToken, router]);
 
   // Form for phase 1: Email entry
   const {
     register: registerEmail,
     handleSubmit: handleEmailSubmit,
     formState: { errors: emailErrors, isSubmitting: isEmailSubmitting },
-  } = useForm({
+  } = useForm<{ email: string }>({
     resolver: zodResolver(forgotPasswordSchema),
     mode: 'onChange', // Real-time validation
     defaultValues: { email: '' },
@@ -46,7 +64,7 @@ export default function ForgotPasswordPage() {
     handleSubmit: handlePasswordSubmit,
     watch,
     formState: { errors: passwordErrors, isSubmitting: isPasswordSubmitting },
-  } = useForm({
+  } = useForm<{ password: string; confirmPassword: string }>({
     resolver: zodResolver(resetPasswordSchema),
     mode: 'onChange', // Real-time validation
     defaultValues: { password: '', confirmPassword: '' },
@@ -73,39 +91,33 @@ export default function ForgotPasswordPage() {
 
   const ensurePeriod = (msg: string) => msg.trim().endsWith('.') ? msg.trim() : `${msg.trim()}.`;
 
-  const onEmailSubmit = async (data: any) => {
+  const onEmailSubmit = async (data: { email: string }) => {
     setFormError(null);
     try {
       const response = await apiClient.post('/auth/forgot-password', {
         email: data.email,
       });
 
-      toast.success(ensurePeriod(response.data.message || "Reset password code sent."));
-      setTempVerification(data.email, 'forgot_password');
-      if (response.data.data?.otpExpiresAt) {
-        localStorage.setItem('auth.otpExpiry', String(response.data.data.otpExpiresAt));
-      } else {
-        localStorage.setItem('auth.otpExpiry', String(Date.now() + 60 * 1000));
-      }
-      router.push(ROUTES.VERIFY_OTP);
-    } catch (error: any) {
-      const errMsg = ensurePeriod(error.response?.data?.message || "Failed to initiate password reset. Please try again.");
+      toast.success(ensurePeriod(response.data.message || "If an account exists, reset instructions will be sent."));
+    } catch (error: unknown) {
+      const errMsg = ensurePeriod(getApiErrorMessage(error, "Failed to initiate password reset. Please try again."));
       setFormError(errMsg);
     }
   };
 
-  const onPasswordSubmit = async (data: any) => {
+  const onPasswordSubmit = async (data: { password: string; confirmPassword: string }) => {
     setFormError(null);
     try {
       const response = await apiClient.post('/auth/reset-password', {
+        ...(linkResetToken ? { token: linkResetToken } : {}),
         password: data.password,
         confirmPassword: data.confirmPassword,
       });
 
       toast.success(ensurePeriod(response.data.message || "Password updated successfully. Please login."));
       router.push(ROUTES.LOGIN);
-    } catch (error: any) {
-      const errMsg = ensurePeriod(error.response?.data?.message || "Failed to update password. Please try again.");
+    } catch (error: unknown) {
+      const errMsg = ensurePeriod(getApiErrorMessage(error, "Failed to update password. Please try again."));
       setFormError(errMsg);
     }
   };
@@ -122,7 +134,7 @@ export default function ForgotPasswordPage() {
                 {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'पासवर्ड रीसेट करें' : 'Reset Password'}
               </h2>
               <p className="mt-2 text-sm text-slate-500">
-                {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'कृपया रीसेट कोड का अनुरोध करने के लिए अपना पंजीकृत ईमेल दर्ज करें।' : 'Please enter your registered email to request a reset code.'}
+                {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'अपना ईमेल दर्ज करें, यदि खाता मौजूद है तो रीसेट लिंक भेजा जाएगा।' : 'Enter your email. If an account exists, a reset link will be sent.'}
               </p>
             </div>
 
@@ -151,8 +163,8 @@ export default function ForgotPasswordPage() {
                 className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-slate-100 py-3.5 rounded-xl text-sm font-bold shadow-md transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed outline-none"
               >
                 {isEmailSubmitting
-                  ? (t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'कोड का अनुरोध किया जा रहा है...' : 'Requesting Code...')
-                  : (t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'रीसेट कोड भेजें' : 'Send Reset Code')}
+                  ? (t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'लिंक का अनुरोध किया जा रहा है...' : 'Requesting Link...')
+                  : (t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'रीसेट लिंक भेजें' : 'Send Reset Link')}
               </button>
 
               <div className="text-center pt-2">
@@ -170,7 +182,9 @@ export default function ForgotPasswordPage() {
                 {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? 'नया पासवर्ड' : 'New Password'}
               </h2>
               <p className="mt-2 text-sm text-slate-500 font-medium">
-                {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ' ? `अपने खाते के लिए एक मजबूत पासवर्ड सेट करें: ${tempEmailForVerification || ''}` : `Set a strong passcode for ${tempEmailForVerification || 'your account'}.`}
+                {t('modals.deleteProjectConfirm') === 'परियोजना हटाएँ'
+                  ? `अपने खाते के लिए एक मजबूत पासवर्ड सेट करें${tempEmailForVerification && !linkResetToken ? `: ${tempEmailForVerification}` : '.'}`
+                  : `Set a strong password for ${tempEmailForVerification && !linkResetToken ? tempEmailForVerification : 'your account'}.`}
               </p>
             </div>
 

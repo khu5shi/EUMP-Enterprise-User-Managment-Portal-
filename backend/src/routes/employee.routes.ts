@@ -7,9 +7,11 @@ import {
   deleteEmployee,
   resetEmployeePassword,
   getDashboardStats,
-  getAuditLogs
+  getAuditLogs,
+  getAuditMonitor
 } from '../controllers/employee.controller';
 import { isAuthenticate, hasRole, isFullyActive } from '../middlewares/auth.middleware';
+import { auditMonitorRateLimiter } from '../middlewares/rateLimiter.middleware';
 
 const router = Router();
 
@@ -22,6 +24,7 @@ router.post('/', createEmployee);
 router.get('/', listEmployees);
 router.get('/dashboard/stats', getDashboardStats);
 router.get('/dashboard/audit-logs', getAuditLogs);
+router.get('/dashboard/audit-monitor', auditMonitorRateLimiter, getAuditMonitor);
 router.get('/:id', getEmployee);
 router.put('/:id/status', updateEmployeeStatus);
 router.post('/:id/reset-password', resetEmployeePassword);

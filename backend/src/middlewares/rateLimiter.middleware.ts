@@ -12,3 +12,17 @@ export const authRateLimiter = rateLimit({
     next(new ApiError(STATUS_CODES.UNPROCESSABLE_ENTITY, MESSAGES.AUTH.RATE_LIMIT_EXCEEDED));
   },
 });
+
+export const auditMonitorRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const actor = (req as any).user;
+    return actor?._id?.toString() || req.ip;
+  },
+  handler: (req, res, next) => {
+    next(new ApiError(429, 'Audit monitor rate limit exceeded.'));
+  },
+});

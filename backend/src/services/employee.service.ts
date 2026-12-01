@@ -5,10 +5,9 @@ import { Task } from '../models/task.model';
 import { AuditLog } from '../models/auditLog.model';
 import { ApiError } from '../utils/apiError';
 import { STATUS_CODES } from '../constants/statusCodes';
-import { sendEmployeeInvitationEmail, sendAccountBlockedEmail, sendAccountUnblockedEmail, sendPasswordResetLinkEmail } from './mail.service';
+import { sendEmployeeInvitationEmail, sendAccountBlockedEmail, sendAccountUnblockedEmail } from './mail.service';
 import { logAction } from './audit.service';
-import { generateResetToken } from '../utils/generateTokens';
-import { ENV } from '../config/env';
+import { sendPasswordResetLink } from './passwordReset.service';
 import { emitToUser, disconnectUserSockets } from '../config/socket';
 
 export const getNextEmployeeId = async (): Promise<string> => {
@@ -248,11 +247,7 @@ export const triggerEmployeePasswordResetService = async (
     throw new ApiError(STATUS_CODES.NOT_FOUND, "Employee not found.");
   }
   
-  // Generate reset link
-  const resetToken = generateResetToken(employee._id.toString());
-  const resetLink = `${ENV.FRONTEND_URL}/forgot-password?step=reset&token=${resetToken}`;
-  
-  await sendPasswordResetLinkEmail(employee.email, resetLink);
+  await sendPasswordResetLink(employee._id.toString(), employee.email);
   
   // Log PASSWORD_RESET_ADMIN audit event
   await logAction(

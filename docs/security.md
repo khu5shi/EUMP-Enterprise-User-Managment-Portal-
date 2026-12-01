@@ -31,6 +31,9 @@ EUMP implements a defense-in-depth security model targeting the OWASP Top 10 web
 
 ### 6. Rate Limiting & Brute-Force Protection
 - **Rate Limiters:** `express-rate-limit` enforces a maximum of 5 failed OTP attempts before lockouts on authentication routes.
+- **AI Audit Monitor Limit:** The admin-only audit-monitor endpoint allows 5 requests per minute per authenticated administrator.
+- **AI Response Safety:** Gemini receives allowlisted, request-scoped masked event fields only. Payloads containing emails, IP addresses, tokens, or mapped identities are blocked before an AI call.
+- **AI Audit Privacy:** Every successful, failed, or blocked AI attempt writes an `AI_AUDIT_MONITOR` audit entry containing only the administrator identity, event count, masked status, result, and short reason. Payload and AI response text are not stored.
 
 ---
 

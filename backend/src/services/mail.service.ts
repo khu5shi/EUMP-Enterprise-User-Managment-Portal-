@@ -2,6 +2,30 @@ import transporter from '../config/mailer';
 import { logger } from '../utils/logger';
 import { ENV } from '../config/env';
 
+const getConfiguredFromAddress = (): string => {
+  const fromAddress = ENV.SMTP_FROM || ENV.SMTP_USER;
+  if (!fromAddress) {
+    throw new Error('SMTP_FROM or SMTP_USER must be configured to send email.');
+  }
+  return `"EUMP Security" <${fromAddress}>`;
+};
+
+const getMailErrorMetadata = (error: unknown): Record<string, string | number> => {
+  const metadata: Record<string, string | number> = {
+    errorName: error instanceof Error ? error.name : 'UnknownError',
+  };
+
+  if (typeof error === 'object' && error !== null) {
+    if ('code' in error && typeof error.code === 'string') metadata.code = error.code;
+    if ('responseCode' in error && typeof error.responseCode === 'number') {
+      metadata.responseCode = error.responseCode;
+    }
+    if ('command' in error && typeof error.command === 'string') metadata.command = error.command;
+  }
+
+  return metadata;
+};
+
 const wrapHtmlTemplate = (title: string, content: string): string => {
   return `
 <!DOCTYPE html>
@@ -110,7 +134,7 @@ export const sendOTPEmail = async (email: string, otp: string, purpose: 'registe
 
   try {
     await transporter.sendMail({
-      from: '"EUMP Security" <noreply@eump.com>',
+      from: getConfiguredFromAddress(),
       to: email,
       subject,
       html: wrapHtmlTemplate(subject, bodyContent),
@@ -347,7 +371,7 @@ export const sendPasswordResetLinkEmail = async (email: string, resetLink: strin
     <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 700; color: #0f172a;">Reset Your Password</h2>
     <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #475569;">
       Hello,<br><br>
-      An administrator has initiated a password reset request for your EUMP account. Please click the button below to choose a new password.
+      A password reset was requested for your EUMP account. If you made this request, use the button below to choose a new password.
     </p>
     <div align="center" style="margin: 32px 0;">
       <a href="${resetLink}" style="display: inline-block; background-color: #2563eb; color: #ffffff; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 12px; font-size: 14px; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.2);">Reset Password</a>
@@ -358,14 +382,15 @@ export const sendPasswordResetLinkEmail = async (email: string, resetLink: strin
   `;
   try {
     await transporter.sendMail({
-      from: '"EUMP Security" <noreply@eump.com>',
+      from: getConfiguredFromAddress(),
       to: email,
       subject,
       html: wrapHtmlTemplate(subject, bodyContent),
     });
-    logger.info(`Password reset link email successfully sent to ${email}`);
+    logger.info('Password reset link email accepted by the configured mail transport.');
   } catch (error) {
-    logger.error(`Failed to send password reset link email to ${email}:`, error);
+    logger.error('Failed to send password reset link email.', getMailErrorMetadata(error));
+    throw error;
   }
 };
 

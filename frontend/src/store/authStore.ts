@@ -31,10 +31,10 @@ interface AuthState {
   isAuthenticated: boolean;
   isInitialized: boolean;
   tempEmailForVerification: string | null;
-  tempPurposeForVerification: 'register' | 'forgot_password' | null;
+  tempPurposeForVerification: 'register' | null;
   searchQuery: string;
   setUser: (user: User | null) => void;
-  setTempVerification: (email: string, purpose: 'register' | 'forgot_password') => void;
+  setTempVerification: (email: string, purpose: 'register') => void;
   clearTempVerification: () => void;
   setSearchQuery: (query: string) => void;
   initialize: (user: User | null) => void;

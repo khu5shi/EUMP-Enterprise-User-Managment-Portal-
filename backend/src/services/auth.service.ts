@@ -7,12 +7,17 @@ import { MESSAGES } from '../constants/messages';
 import {
   generateAccessToken,
   generateRefreshToken,
-  generateResetToken,
-  verifyRefreshToken,
-  verifyResetToken
+  verifyRefreshToken
 } from '../utils/generateTokens';
 
 import { deleteFromCloudinary } from './cloudinary.service';
+import { logAction } from './audit.service';
+import {
+  consumePasswordResetToken,
+  PasswordResetEmailDeliveryError,
+  sendPasswordResetLink,
+} from './passwordReset.service';
+import { logger } from '../utils/logger';
 
 export const registerUser = async (userData: any): Promise<any> => {
   const emailLower = userData.email.toLowerCase();
@@ -182,19 +187,15 @@ export const verifyRegisterOTP = async (email: string, otp: string) => {
   };
 };
 
-export const resendVerificationOTP = async (email: string, purpose: 'register' | 'forgot_password'): Promise<any> => {
+export const resendVerificationOTP = async (email: string): Promise<any> => {
   const emailLower = email.toLowerCase();
   const user = await User.findOne({ email: emailLower });
   if (!user) {
     throw new ApiError(STATUS_CODES.NOT_FOUND, MESSAGES.USER.USER_NOT_FOUND, [], "", "USER_NOT_FOUND");
   }
 
-  if (purpose === 'register' && user.isVerified) {
+  if (user.isVerified) {
     throw new ApiError(STATUS_CODES.BAD_REQUEST, MESSAGES.AUTH.REGISTER_DUPLICATE_VERIFIED, [], "", "USER_ALREADY_EXISTS");
-  }
-
-  if (purpose === 'forgot_password' && !user.isVerified) {
-    throw new ApiError(STATUS_CODES.BAD_REQUEST, MESSAGES.AUTH.LOGIN_UNVERIFIED, [], "", "USER_NOT_VERIFIED");
   }
 
   // Enforce strict 5 resend attempts limit
@@ -205,7 +206,7 @@ export const resendVerificationOTP = async (email: string, purpose: 'register' |
   user.emailOtpResends += 1;
   await user.save();
 
-  const otpRecord = await createAndSendOTP(user.email, purpose);
+  const otpRecord = await createAndSendOTP(user.email, 'register');
   return otpRecord;
 };
 
@@ -267,6 +268,7 @@ export const loginUser = async (email: string, candidatePassword: string): Promi
   if (user.role === 'employee' && !user.tempPasswordChanged) {
     const isMatch = await user.comparePassword(candidatePassword);
     if (!isMatch) {
+      await logAction(user._id.toString(), user.email, 'LOGIN_FAILED');
       throw new ApiError(STATUS_CODES.UNAUTHORIZED, MESSAGES.AUTH.LOGIN_INVALID);
     }
     return { tempPasswordRequired: true, userId: user._id.toString() };
@@ -293,6 +295,7 @@ export const loginUser = async (email: string, candidatePassword: string): Promi
 
   const isMatch = await user.comparePassword(candidatePassword);
   if (!isMatch) {
+    await logAction(user._id.toString(), user.email, 'LOGIN_FAILED');
     throw new ApiError(STATUS_CODES.UNAUTHORIZED, MESSAGES.AUTH.LOGIN_INVALID);
   }
 
@@ -311,44 +314,29 @@ export const loginUser = async (email: string, candidatePassword: string): Promi
   return { user: userObj, accessToken, refreshToken };
 };
 
-export const forgotPasswordService = async (email: string): Promise<any> => {
+export const forgotPasswordService = async (email: string): Promise<void> => {
   const emailLower = email.toLowerCase();
-  const user = await User.findOne({ email: emailLower });
-  if (!user) {
-    throw new ApiError(STATUS_CODES.NOT_FOUND, MESSAGES.USER.USER_NOT_FOUND, [], "", "USER_NOT_FOUND");
+  const user = await User.findOne({ email: emailLower, isDeleted: false, isVerified: true });
+  if (!user) return;
+
+  try {
+    await sendPasswordResetLink(user._id.toString(), user.email);
+  } catch (error) {
+    if (!(error instanceof PasswordResetEmailDeliveryError)) throw error;
+
+    logger.error('Password reset email delivery failed; returning the non-enumerating response.', {
+      errorName: error.cause instanceof Error ? error.cause.name : 'UnknownError',
+    });
   }
-
-  if (!user.isVerified) {
-    throw new ApiError(STATUS_CODES.BAD_REQUEST, MESSAGES.AUTH.LOGIN_UNVERIFIED, [], "", "USER_NOT_VERIFIED");
-  }
-
-  const otpRecord = await createAndSendOTP(user.email, 'forgot_password');
-  return otpRecord;
-};
-
-export const verifyForgotPasswordOTP = async (email: string, otp: string) => {
-  const emailLower = email.toLowerCase();
-  const user = await User.findOne({ email: emailLower });
-  if (!user) {
-    throw new ApiError(STATUS_CODES.NOT_FOUND, MESSAGES.USER.USER_NOT_FOUND);
-  }
-
-  await verifyOTP(user.email, otp, 'forgot_password');
-
-  // Generate a short-lived reset token
-  const resetToken = generateResetToken(user._id.toString());
-  return { resetToken };
 };
 
 export const resetPasswordService = async (resetToken: string, newPassword: string) => {
-  let decoded;
-  try {
-    decoded = verifyResetToken(resetToken);
-  } catch (error) {
+  const resetRecord = await consumePasswordResetToken(resetToken);
+  if (!resetRecord) {
     throw new ApiError(STATUS_CODES.UNAUTHORIZED, MESSAGES.AUTH.SESSION_EXPIRED);
   }
 
-  const user = await User.findById(decoded.userId);
+  const user = await User.findOne({ _id: resetRecord.userId, isDeleted: false });
   if (!user) {
     throw new ApiError(STATUS_CODES.NOT_FOUND, MESSAGES.USER.USER_NOT_FOUND);
   }

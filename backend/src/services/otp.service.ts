@@ -5,6 +5,26 @@ import { sendSMSOTP, verifyTwilioOTP } from './sms.service';
 import { ApiError } from '../utils/apiError';
 import { STATUS_CODES } from '../constants/statusCodes';
 import { MESSAGES } from '../constants/messages';
+import { User } from '../models/user.model';
+import { logAction } from './audit.service';
+import { logger } from '../utils/logger';
+
+const logFailedOtpAttempt = async (
+  account: { email?: string; phone?: string },
+  purpose: string
+): Promise<void> => {
+  try {
+    const user = account.email
+      ? await User.findOne({ email: account.email.toLowerCase(), isDeleted: false })
+      : await User.findOne({ phone: account.phone, isDeleted: false });
+
+    if (user) {
+      await logAction(user._id.toString(), user.email, 'OTP_FAILED', undefined, undefined, { purpose });
+    }
+  } catch (error) {
+    logger.error('Failed to resolve account for failed OTP audit event.', error);
+  }
+};
 
 export const generateOTP = (): string => {
   // Returns a cryptographically secure 6-digit numeric OTP
@@ -59,6 +79,7 @@ export const verifyOTP = async (email: string, rawOTP: string, purpose: any): Pr
   const otpRecord = await OTP.findOne({ email: emailLower, purpose });
 
   if (!otpRecord || (Date.now() - new Date(otpRecord.createdAt).getTime() > 60 * 1000)) {
+    await logFailedOtpAttempt({ email: emailLower }, purpose);
     if (otpRecord) {
       await OTP.findByIdAndDelete(otpRecord._id);
     }
@@ -68,6 +89,7 @@ export const verifyOTP = async (email: string, rawOTP: string, purpose: any): Pr
   const isMatch = await otpRecord.compareOTP(rawOTP);
 
   if (!isMatch) {
+    await logFailedOtpAttempt({ email: emailLower }, purpose);
     otpRecord.attempts += 1;
 
     if (otpRecord.attempts >= 5) {
@@ -95,12 +117,14 @@ export const verifyPhoneOTP = async (phone: string, rawOTP: string, purpose: any
   const otpRecord = await OTP.findOne({ phone, purpose });
 
   if (!otpRecord) {
+    await logFailedOtpAttempt({ phone }, purpose);
     throw new ApiError(STATUS_CODES.BAD_REQUEST, MESSAGES.AUTH.OTP_EXPIRED);
   }
 
   const isMatch = await otpRecord.compareOTP(rawOTP);
 
   if (!isMatch) {
+    await logFailedOtpAttempt({ phone }, purpose);
     otpRecord.attempts += 1;
 
     if (otpRecord.attempts >= 5) {

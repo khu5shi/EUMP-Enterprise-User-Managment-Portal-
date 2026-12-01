@@ -37,8 +37,8 @@ export default function VerifyOtpPage() {
   // Restore verification context and sync timer from localStorage on mount
   useEffect(() => {
     const localEmail = localStorage.getItem('auth.tempEmail');
-    const localPurpose = localStorage.getItem('auth.tempPurpose') as any;
-    if (localEmail && localPurpose) {
+    const localPurpose = localStorage.getItem('auth.tempPurpose');
+    if (localEmail && localPurpose === 'register') {
       setTempVerification(localEmail, localPurpose);
     }
 
@@ -159,15 +159,6 @@ export default function VerifyOtpPage() {
         clearTempVerification();
         localStorage.removeItem('auth.registrationDetails'); // Success! Clear the cached input fields
         router.push(ROUTES.DASHBOARD);
-      } else if (tempPurposeForVerification === 'forgot_password') {
-        const response = await apiClient.post('/auth/verify-reset-otp', {
-          email: tempEmailForVerification,
-          otp: otpCode,
-          purpose: 'forgot_password',
-        });
-        
-        toast.success(ensurePeriod(response.data.message || "OTP verified. Please reset your password."));
-        router.push(ROUTES.FORGOT_PASSWORD + '?step=reset');
       }
     } catch (error: any) {
       const errMsg = ensurePeriod(error.response?.data?.message || "Verification failed. Please try again.");

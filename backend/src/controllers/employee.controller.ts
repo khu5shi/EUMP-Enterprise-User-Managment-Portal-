@@ -14,6 +14,8 @@ import {
   getAuditLogsService
 } from '../services/employee.service';
 import { z } from 'zod';
+import { AUDIT_MONITOR_CONFIG } from '../config/auditMonitor.config';
+import { getAuditMonitorResponse } from '../services/auditMonitorEndpoint.service';
 
 const createEmployeeSchema = z.object({
   email: z.string().email("Please provide a valid email address."),
@@ -120,5 +122,28 @@ export const getAuditLogs = asyncHandler(async (req: Request, res: Response) => 
 
   res.status(STATUS_CODES.OK).json(
     new ApiResponse(STATUS_CODES.OK, { logs, total, page, limit }, "Audit logs retrieved successfully.")
+  );
+});
+
+export const getAuditMonitor = asyncHandler(async (req: Request, res: Response) => {
+  const windowHours = req.query.windowHours === undefined
+    ? AUDIT_MONITOR_CONFIG.defaultWindowHours
+    : Number(req.query.windowHours);
+
+  if (!Number.isInteger(windowHours) || windowHours < 1 || windowHours > AUDIT_MONITOR_CONFIG.maxWindowHours) {
+    throw new ApiError(
+      STATUS_CODES.BAD_REQUEST,
+      `windowHours must be an integer between 1 and ${AUDIT_MONITOR_CONFIG.maxWindowHours}.`
+    );
+  }
+
+  const actor = (req as any).user;
+  const result = await getAuditMonitorResponse(windowHours, {
+    actorId: actor._id.toString(),
+    email: actor.email,
+  });
+
+  res.status(STATUS_CODES.OK).json(
+    new ApiResponse(STATUS_CODES.OK, result, 'AI audit monitor analysis retrieved successfully.')
   );
 });

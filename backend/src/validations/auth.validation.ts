@@ -167,12 +167,12 @@ export const verifyOtpSchema = z.object({
   otp: z
     .string({ required_error: "OTP is required." })
     .regex(/^\d{6}$/, "OTP must be exactly 6 digits."),
-  purpose: z.enum(['register', 'forgot_password'], { errorMap: () => ({ message: "Invalid OTP purpose." }) }),
+  purpose: z.literal('register'),
 });
 
 export const resendOtpSchema = z.object({
   email: emailSchema,
-  purpose: z.enum(['register', 'forgot_password'], { errorMap: () => ({ message: "Invalid OTP purpose." }) }),
+  purpose: z.literal('register'),
 });
 
 export const forgotPasswordSchema = z.object({
@@ -180,6 +180,7 @@ export const forgotPasswordSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   password: z
     .string({ required_error: MESSAGES.VALIDATION.PASSWORD_REQUIRED })
     .regex(PASSWORD_REGEX, MESSAGES.VALIDATION.PASSWORD_INVALID),

@@ -5,7 +5,6 @@ import {
   resendVerificationOTP,
   loginUser,
   forgotPasswordService,
-  verifyForgotPasswordOTP,
   resetPasswordService,
   refreshAccessTokenService,
   logoutUser,
@@ -19,12 +18,13 @@ import { STATUS_CODES } from '../constants/statusCodes';
 import { MESSAGES } from '../constants/messages';
 import { ENV } from '../config/env';
 import { asyncHandler } from '../utils/asyncHandler';
-import { verifyAccessToken, generateResetToken, generateAccessToken, generateRefreshToken } from '../utils/generateTokens';
+import { verifyAccessToken, generateAccessToken, generateRefreshToken } from '../utils/generateTokens';
 import { PendingVerification } from '../models/pendingVerification.model';
 import { PendingRegistration } from '../models/pendingRegistration.model';
 import { User } from '../models/user.model';
 import { OTP } from '../models/otp.model';
 import { createAndSendOTP, createAndSendPhoneOTP, verifyOTP, verifyPhoneOTP } from '../services/otp.service';
+import { issuePasswordResetToken } from '../services/passwordReset.service';
 
 // Cookie helper
 const setTokenCookies = (
@@ -136,8 +136,8 @@ export const verifyRegister = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const resendOTP = asyncHandler(async (req: Request, res: Response) => {
-  const { email, purpose } = req.body;
-  const otpRecord = await resendVerificationOTP(email, purpose);
+  const { email } = req.body;
+  const otpRecord = await resendVerificationOTP(email);
   const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
 
   res.status(STATUS_CODES.OK).json(
@@ -171,7 +171,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   const result = await loginUser(email, password);
 
   if (result.tempPasswordRequired) {
-    const resetToken = generateResetToken(result.userId);
+    const resetToken = await issuePasswordResetToken(result.userId);
     const isProduction = ENV.NODE_ENV === 'production';
     res.cookie('resetToken', resetToken, {
       httpOnly: true,
@@ -194,34 +194,15 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
 
 export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
   const { email } = req.body;
-  const otpRecord = await forgotPasswordService(email);
-  const otpExpiresAt = otpRecord.createdAt.getTime() + 60 * 1000;
+  await forgotPasswordService(email);
 
   res.status(STATUS_CODES.OK).json(
-    new ApiResponse(STATUS_CODES.OK, { otpExpiresAt }, MESSAGES.AUTH.FORGOT_PASSWORD_SENT)
-  );
-});
-
-export const verifyForgotPassword = asyncHandler(async (req: Request, res: Response) => {
-  const { email, otp } = req.body;
-  const { resetToken } = await verifyForgotPasswordOTP(email, otp);
-
-  const isProduction = ENV.NODE_ENV === 'production';
-  // Secure resetToken in an httpOnly cookie
-  res.cookie('resetToken', resetToken, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'lax',
-    maxAge: 15 * 60 * 1000, // 15 mins
-  });
-
-  res.status(STATUS_CODES.OK).json(
-    new ApiResponse(STATUS_CODES.OK, null, MESSAGES.AUTH.RESET_OTP_VERIFIED)
+    new ApiResponse(STATUS_CODES.OK, null, MESSAGES.AUTH.FORGOT_PASSWORD_SENT)
   );
 });
 
 export const resetPassword = asyncHandler(async (req: Request, res: Response) => {
-  const resetToken = req.cookies?.resetToken;
+  const resetToken = req.body.token || req.cookies?.resetToken;
   if (!resetToken) {
     throw new ApiError(STATUS_CODES.UNAUTHORIZED, MESSAGES.AUTH.SESSION_EXPIRED);
   }

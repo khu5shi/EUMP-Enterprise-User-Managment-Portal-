@@ -107,6 +107,20 @@ Interactive OpenAPI 3.0 documentation is available at runtime at `http://localho
 - **Auth:** Required
 - **Response (200 OK):** Clears `accessToken` and `refreshToken` cookies.
 
+### 9. Request Password Reset
+- **Method:** `POST`
+- **Route:** `/api/auth/forgot-password`
+- **Auth:** Public (Rate Limited)
+- **Request Body:** `{ "email": "user@example.com" }`
+- **Response (200 OK):** Generic response that does not confirm whether the email is registered. A reset link is sent for an eligible account.
+
+### 10. Reset Password
+- **Method:** `POST`
+- **Route:** `/api/auth/reset-password`
+- **Auth:** Public; requires a valid, unused 15-minute reset token from the email link (temporary-password login uses its HttpOnly cookie).
+- **Request Body:** `{ "token": "<reset-token>", "password": "<new-password>", "confirmPassword": "<new-password>" }`
+- **Response (200 OK):** Updates the password using the existing bcrypt model hook and invalidates refresh-token sessions.
+
 ---
 
 ## User Profile Endpoints (`/api/users`)
@@ -193,6 +207,15 @@ Interactive OpenAPI 3.0 documentation is available at runtime at `http://localho
 - **Route:** `/api/employees/dashboard/audit-logs`
 - **Auth:** Required (`Admin`)
 - **Query Params:** `page`, `limit`, `search`, `action`
+
+### 4. AI Audit Monitor
+- **Method:** `GET`
+- **Route:** `/api/employees/dashboard/audit-monitor`
+- **Auth:** Required (`Admin`, fully active)
+- **Query Params:** `windowHours` (optional integer from 1 to 96; default 24)
+- **Rate Limit:** 5 requests per minute per administrator
+- **Cache:** 5-minute process-local cache per administrator and window
+- **Response:** Risk level, summary, recommended actions, masked event flags, AI availability, optional failure reason, and cache status
 
 ---
 

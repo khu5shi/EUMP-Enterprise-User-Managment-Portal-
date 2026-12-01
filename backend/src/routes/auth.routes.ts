@@ -5,7 +5,6 @@ import {
   resendOTP,
   login,
   forgotPassword,
-  verifyForgotPassword,
   resetPassword,
   refresh,
   logout,
@@ -194,13 +193,6 @@ router.post(
   authRateLimiter,
   validate(forgotPasswordSchema),
   forgotPassword
-);
-
-router.post(
-  '/verify-reset-otp',
-  authRateLimiter,
-  validate(verifyOtpSchema),
-  verifyForgotPassword
 );
 
 router.post(

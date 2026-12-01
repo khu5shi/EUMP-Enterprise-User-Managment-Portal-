@@ -209,6 +209,11 @@ SMTP_PASS=your_email_app_password
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-2.5-flash
+AUDIT_WORKING_HOURS_START=09:00
+AUDIT_WORKING_HOURS_END=17:00
+AUDIT_WORKING_HOURS_TIME_ZONE=UTC
 ```
 
 ### Frontend (`frontend/.env.local`)

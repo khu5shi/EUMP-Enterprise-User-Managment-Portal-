@@ -6,7 +6,6 @@ export const ROUTES = {
     RESEND_OTP: '/resend-otp',
     LOGIN: '/login',
     FORGOT_PASSWORD: '/forgot-password',
-    VERIFY_RESET_OTP: '/verify-reset-otp',
     RESET_PASSWORD: '/reset-password',
     LOGOUT: '/logout',
     REFRESH: '/refresh-token',
